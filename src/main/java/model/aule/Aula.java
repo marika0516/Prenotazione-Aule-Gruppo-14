@@ -14,7 +14,7 @@ package model.aule;
  * @author chric
  */
 public class Aula {
-    private String codice;   ///< Codice univoco dell'aula, non modificabile
+    private final String codice;   ///< Codice univoco dell'aula, non modificabile
     private String nome;     ///< Nome dell'aula
     private String edificio; ///< Edificio in cui si trova l'aula
     private int piano;       ///< Piano dell'edificio
@@ -95,5 +95,10 @@ public class Aula {
     @Override
     public int hashCode() {
         return 0;
+    }
+    
+    @Override
+    public String toString(){
+        return codice;// da cambiare
     }
 }
