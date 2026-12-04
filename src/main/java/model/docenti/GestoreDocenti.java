@@ -1,0 +1,80 @@
+package model.docenti;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @brief Gestisce l'insieme dei docenti: inserimento, modifica,
+ *        cancellazione ed elenco (FI3.x, FI4.x).
+ * @author mcava
+ */
+public class GestoreDocenti {
+
+    /** @brief Docenti registrati, indicizzati per email. */
+    private Map<String, Docente> docenti;
+
+    /** @brief Serve a sapere se un docente ha prenotazioni (FI3.9). */
+    private VerificaPrenotazioniDocente verificaPrenotazioni;
+
+    /**
+     * @brief Crea un gestore senza docenti.
+     * @param verificaPrenotazioni oggetto che verifica le prenotazioni di un docente
+     */
+    public GestoreDocenti(VerificaPrenotazioniDocente verificaPrenotazioni) {
+        this.verificaPrenotazioni = verificaPrenotazioni;
+        this.docenti = new HashMap<>();
+    }
+
+    /**
+     * @brief Inserisce un nuovo docente (FI3.1).
+     * @param docente docente da inserire
+     * @pre l'email non deve essere già presente (FI3.3)
+     */
+    public void inserisci(Docente docente) {
+    }
+
+    /**
+     * @brief Modifica nome e cognome di un docente (FI3.4, FI3.6, FI3.7).
+     * @param email email del docente da modificare
+     * @param nome nuovo nome, non vuoto
+     * @param cognome nuovo cognome, non vuoto
+     */
+    public void modifica(String email, String nome, String cognome) {
+    }
+
+    /**
+     * @brief Cambia l'email di un docente: controlla che la nuova sia unica,
+     *        poi aggiorna la chiave nella mappa (FI3.5).
+     * @param vecchia email attuale
+     * @param nuova nuova email, in formato valido
+     */
+    public void modificaEmail(String vecchia, String nuova) {
+    }
+
+    /**
+     * @brief Cancella un docente (FI3.8).
+     * @param email email del docente da cancellare
+     * @pre il docente non deve avere prenotazioni (FI3.9)
+     */
+    public void cancella(String email) {
+    }
+
+    /**
+     * @brief Restituisce il docente con l'email indicata.
+     * @param email email del docente
+     * @return il docente trovato, oppure null se non esiste
+     */
+    public Docente getDocente(String email) {
+        return docenti.get(email);
+    }
+
+    /**
+     * @brief Restituisce l'elenco dei docenti, ordinato per cognome e nome (FI4.1-4.3).
+     * @return copia della lista dei docenti
+     */
+    public List<Docente> elenco() {
+        return new ArrayList<>(docenti.values());
+    }
+}
