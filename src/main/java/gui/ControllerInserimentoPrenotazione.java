@@ -77,8 +77,39 @@ public class ControllerInserimentoPrenotazione {
         throw new UnsupportedOperationException("da implementare");
     }
     
+    /**
+     * @brief Svuota la ricerca delle aule disponibili (UC-FI5-7).
+     */
+    void annullaRicerca(){
+        throw new UnsupportedOperationException("da modificare");
+    }
     
+    /**
+     * @brief Inserisce la prenotazione con i dati del modulo e salva.
+     *
+     * Se la casella "ricorrente" non e' selezionata usa
+     * GestorePrenotazioni.inserisciSingola(...) (FI6); altrimenti usa
+     * GestorePrenotazioni.inserisciRicorrente(...) (FI7), passando come
+     * dataTermine la data di fine della ricorrenza. Una serie viene inserita
+     * solo se nessuna occorrenza si sovrappone ad altre prenotazioni.
+     */
+    void conferma(){
+        throw new UnsupportedOperationException("da implementare");
+    }
     
+      /**
+     * @brief Svuota il modulo senza inserire nulla (UC-FI6-19, UC-FI7-12).
+     */
+    void annullaInserimento(){
+        throw new UnsupportedOperationException("da implementare");
+    }
+    
+     /**
+     * @brief Abilita o disabilita i campi della ricorrenza secondo la casella "ricorrente" (IU4.8-IU4.10).
+     */
+    void cambiaRicorrente(){
+        throw new UnsupportedOperationException("da implementare");
+    }
     
     
     
