@@ -35,9 +35,9 @@ public class GestoreAule {
     /**
      * @brief Inserisce una nuova aula (FI1.1).
      * @param aula aula da inserire
-     * @pre il codice dell'aula non deve essere già presente (FI1.3)
+     * @throws CodiceAulaDuplicatoException se esiste già un'aula con lo stesso codice (FI1.3)
      */
-    public void inserisci(Aula aula) {
+    public void inserisci(Aula aula) throws CodiceAulaDuplicatoException {
     }
 
     /**
@@ -47,16 +47,20 @@ public class GestoreAule {
      * @param edificio nuovo edificio
      * @param piano nuovo piano
      * @param capienza nuova capienza, positiva
+     * @throws AulaNonTrovataException se non esiste un'aula con il codice indicato
+     * @throws DatiAulaNonValidiException se i nuovi dati non sono validi
      */
-    public void modifica(String codice, String nome, String edificio, int piano, int capienza) {
+    public void modifica(String codice, String nome, String edificio, int piano, int capienza)
+            throws AulaNonTrovataException, DatiAulaNonValidiException {
     }
 
     /**
      * @brief Cancella un'aula (FI1.10).
      * @param codice codice dell'aula da cancellare
-     * @pre l'aula non deve avere prenotazioni (FI1.11)
+     * @throws AulaNonTrovataException se non esiste un'aula con il codice indicato
+     * @throws AulaConPrenotazioniException se l'aula ha prenotazioni (FI1.11)
      */
-    public void cancella(String codice) {
+    public void cancella(String codice) throws AulaNonTrovataException, AulaConPrenotazioniException {
     }
 
     /**
@@ -84,6 +88,6 @@ public class GestoreAule {
      * @return aule trovate (lista vuota se nessuna)
      */
     public List<Aula> cerca(String codice, String nome, Integer capienzaMin) {
-        return new ArrayList<>(); // TODO
+        return new ArrayList<>(); // 
     }
 }
