@@ -27,10 +27,12 @@ public class GestoreDocenti {
         this.docenti = new HashMap<>();
     }
 
-    /**
+     /**
      * @brief Inserisce un nuovo docente (FI3.1).
      * @param docente docente da inserire
      * @pre l'email non deve essere già presente (FI3.3)
+     * @throws IllegalArgumentException se i dati non sono validi
+     * @throws IllegalStateException se l'email è già presente (FI3.3)
      */
     public void inserisci(Docente docente) {
     }
@@ -49,6 +51,8 @@ public class GestoreDocenti {
      *        poi aggiorna la chiave nella mappa (FI3.5).
      * @param vecchia email attuale
      * @param nuova nuova email, in formato valido
+     * @throws IllegalArgumentException se la nuova email non è valida
+     * @throws IllegalStateException se la nuova email è già usata (FI3.5)
      */
     public void modificaEmail(String vecchia, String nuova) {
     }
@@ -57,6 +61,7 @@ public class GestoreDocenti {
      * @brief Cancella un docente (FI3.8).
      * @param email email del docente da cancellare
      * @pre il docente non deve avere prenotazioni (FI3.9)
+     * @throws IllegalStateException se il docente ha prenotazioni (FI3.9)
      */
     public void cancella(String email) {
     }
