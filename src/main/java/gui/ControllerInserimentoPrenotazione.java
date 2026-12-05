@@ -31,4 +31,56 @@ package gui;
  */
 public class ControllerInserimentoPrenotazione {
     
+    /** @brief La scheda di inserimento di una prenotazione. */
+    private final PannelloNuovaPrenotazione vistaInserimento;
+    private final Notificatore notificatore;
+    
+     /**
+     * @brief Crea il controller.
+     * @param vistaInserimento   il pannello di inserimento della prenotazione
+     * @param vistaDisponibilita il pannello di ricerca delle aule disponibili
+     * @param contesto           gestori e archivio
+     * @param notificatore       per i messaggi all'utente
+     */
+    public ControllerInserimentoPrenotazione( PannelloNuovaPrenotazione vistaInserimento, ContestoA>pplicazione contesto, Notificatore notificatore ){
+        this.vistaInserimento = vistaInserimento;
+        this.vistaDisponibilita = vistaDisponibilita;
+        this.contesto = contesto;
+        this.notificatore = notificatore;
+    }
+    
+    /**
+     * @brief Collega i pulsanti delle due viste ai metodi del controller e carica aule e docenti nei menu.
+     */
+    public void inizializza(){
+        throw new UnsupportedOperationException("da implementare");
+    }
+    
+    /**
+     * @brief Aggiorna i menu a tendina di aula e docente con i dati attuali.
+     *
+     * Va richiamato quando si apre la scheda, perche' nel frattempo aule e
+     * docenti potrebbero essere stati inseriti o cancellati. Usa
+     * GestoreAule.elenco() e GestoreDocenti.elenco().
+     */
+    public void aggiornaScelte(){
+        throw new UnsupportedOperationException("da implementare");
+    }
+    
+    /**
+     * @brief Cerca le aule libere nella data e nella fascia oraria indicate (FI5.1-FI5.7, UC-FI5).
+     *
+     * Usa GestorePrenotazioni.auleDisponibili(inizio, fine, aule). Se non ci
+     * sono aule libere chiama PannelloDisponibilita.mostraNessunRisultato() (IU3.5).
+     */
+    void cercaDisponibili(){
+        throw new UnsupportedOperationException("da implementare");
+    }
+    
+    
+    
+    
+    
+    
+    
 }
