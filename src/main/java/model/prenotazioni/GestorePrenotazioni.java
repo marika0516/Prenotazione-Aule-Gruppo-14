@@ -36,7 +36,7 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
      * @param fine data e ora di fine, successiva all'inizio
      * @return la prenotazione creata
      */
-    public Prenotazione inserisciSingola(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDateTime inizio, LocalDateTime fine) {
+    public Prenotazione inserisciSingola(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDateTime inizio, LocalDateTime fine) throws DatiPrenotazioneNonValidiException, ConflittoPrenotazioneException {
         
         return null; 
     }
@@ -53,7 +53,7 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
      * @param dataTermine ultima data della serie, compresa
      * @return le prenotazioni create
      */
-    public List<Prenotazione> inserisciRicorrente(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDateTime inizio, LocalDateTime fine, LocalDate dataTermine) {
+    public List<Prenotazione> inserisciRicorrente(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDateTime inizio, LocalDateTime fine, LocalDate dataTermine) throws DatiPrenotazioneNonValidiException, ConflittoPrenotazioneException {
         
         return new ArrayList<>();
     }
