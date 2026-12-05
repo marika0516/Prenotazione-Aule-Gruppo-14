@@ -5,6 +5,7 @@
  */
 package gui;
 
+import it.gruppo14.ContestoApplicazione;
 /**
  *
  * @author mcava
@@ -33,7 +34,12 @@ public class ControllerInserimentoPrenotazione {
     
     /** @brief La scheda di inserimento di una prenotazione. */
     private final PannelloNuovaPrenotazione vistaInserimento;
+    /** @brief Per i messaggi all'utente. */
     private final Notificatore notificatore;
+    /** @brief Gestori e archivio. */
+    private final ContestoApplicazione contesto;
+    /** @brief La scheda di ricerca delle aule disponibili. */
+    private final PannelloDisponibilita vistaDisponibilita;
     
      /**
      * @brief Crea il controller.
@@ -42,7 +48,7 @@ public class ControllerInserimentoPrenotazione {
      * @param contesto           gestori e archivio
      * @param notificatore       per i messaggi all'utente
      */
-    public ControllerInserimentoPrenotazione( PannelloNuovaPrenotazione vistaInserimento, ContestoA>pplicazione contesto, Notificatore notificatore ){
+    public ControllerInserimentoPrenotazione(PannelloNuovaPrenotazione vistaInserimento, PannelloDisponibilita vistaDisponibilita, ContestoApplicazione contesto, Notificatore notificatore){
         this.vistaInserimento = vistaInserimento;
         this.vistaDisponibilita = vistaDisponibilita;
         this.contesto = contesto;
