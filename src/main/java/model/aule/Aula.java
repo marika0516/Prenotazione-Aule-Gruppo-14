@@ -27,8 +27,11 @@ public class Aula {
      * @param edificio edificio, non vuoto
      * @param piano piano dell'edificio
      * @param capienza numero di posti, maggiore di zero
+     * @throws DatiAulaNonValidiException se codice, nome o edificio sono vuoti
+     *         oppure se la capienza non è maggiore di zero
      */
-    public Aula(String codice, String nome, String edificio, int piano, int capienza) {
+    public Aula(String codice, String nome, String edificio, int piano, int capienza)
+            throws DatiAulaNonValidiException {
         this.codice=codice;
         this.nome=nome;
         this.edificio=edificio;
@@ -61,13 +64,21 @@ public class Aula {
         return capienza;
     }
 
-    /** @brief Modifica il nome dell'aula. @param nome nuovo nome, non vuoto */
-    public void setNome(String nome) {
+    /**
+     * @brief Modifica il nome dell'aula.
+     * @param nome nuovo nome, non vuoto
+     * @throws DatiAulaNonValidiException se il nome è vuoto
+     */
+    public void setNome(String nome) throws DatiAulaNonValidiException {
         this.nome=nome;
     }
 
-    /** @brief Modifica l'edificio dell'aula. @param edificio nuovo edificio, non vuoto */
-    public void setEdificio(String edificio) {
+    /**
+     * @brief Modifica l'edificio dell'aula.
+     * @param edificio nuovo edificio, non vuoto
+     * @throws DatiAulaNonValidiException se l'edificio è vuoto
+     */
+    public void setEdificio(String edificio) throws DatiAulaNonValidiException {
         this.edificio=edificio;
     }
 
@@ -76,8 +87,12 @@ public class Aula {
         this.piano=piano;
     }
 
-    /** @brief Modifica la capienza dell'aula. @param capienza nuova capienza, maggiore di zero */
-    public void setCapienza(int capienza) {
+    /**
+     * @brief Modifica la capienza dell'aula.
+     * @param capienza nuova capienza, maggiore di zero
+     * @throws DatiAulaNonValidiException se la capienza non è maggiore di zero
+     */
+    public void setCapienza(int capienza) throws DatiAulaNonValidiException {
         this.capienza=capienza;
     }
 
