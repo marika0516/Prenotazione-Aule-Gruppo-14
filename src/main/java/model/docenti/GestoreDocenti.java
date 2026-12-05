@@ -27,10 +27,12 @@ public class GestoreDocenti {
         this.docenti = new HashMap<>();
     }
 
-    /**
+     /**
      * @brief Inserisce un nuovo docente (FI3.1).
      * @param docente docente da inserire
      * @pre l'email non deve essere già presente (FI3.3)
+     * @throws IllegalArgumentException se i dati non sono validi
+     * @throws IllegalStateException se l'email è già presente (FI3.3)
      */
     public void inserisci(Docente docente) {
     }
