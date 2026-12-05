@@ -61,6 +61,7 @@ public class GestoreDocenti {
      * @brief Cancella un docente (FI3.8).
      * @param email email del docente da cancellare
      * @pre il docente non deve avere prenotazioni (FI3.9)
+     * @throws IllegalStateException se il docente ha prenotazioni (FI3.9)
      */
     public void cancella(String email) {
     }
