@@ -38,7 +38,7 @@ public class Prenotazione implements Comparable<Prenotazione> {
      * @param fine data e ora di fine
      * @param ricorrenza serie di appartenenza, oppure null
      */
-    public Prenotazione(String id, Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDateTime inizio, LocalDateTime fine, Ricorrenza ricorrenza) {
+    public Prenotazione(String id, Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDateTime inizio, LocalDateTime fine, Ricorrenza ricorrenza) throws DatiPrenotazioneNonValidiException {
         this.id = id;
         this.aula = aula;
         this.docente = docente;

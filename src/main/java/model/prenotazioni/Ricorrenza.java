@@ -21,7 +21,7 @@ public class Ricorrenza {
      * @param dataInizio data della prima occorrenza
      * @param dataFine data dell'ultima occorrenza, non precedente a dataInizio (FI7.4)
      */
-    public Ricorrenza(String id, LocalDate dataInizio, LocalDate dataFine) {
+    public Ricorrenza(String id, LocalDate dataInizio, LocalDate dataFine) throws DatiPrenotazioneNonValidiException {
         this.id = id;
         this.dataInizio = dataInizio;
         this.dataFine = dataFine;
