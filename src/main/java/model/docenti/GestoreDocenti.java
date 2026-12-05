@@ -77,4 +77,18 @@ public class GestoreDocenti {
     public List<Docente> elenco() {
         return new ArrayList<>(docenti.values());
     }
+    
+    /**
+     * @brief Cerca i docenti il cui cognome contiene
+     * il testo indicato (FI4.4, IU2.6).
+     * Il confronto non distingue maiuscole e minuscole. Se il testo e' null
+     * o vuoto restituisce l'elenco completo.
+     *
+     * @param cognome testo da cercare nel cognome
+     * @return docenti trovati, ordinati per cognome e nome (lista vuota se nessuno)
+     */
+    public List<Docente> cercaPerCognome(String cognome) {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+    
 }
