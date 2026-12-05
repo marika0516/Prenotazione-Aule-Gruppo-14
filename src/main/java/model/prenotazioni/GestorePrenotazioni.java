@@ -162,4 +162,23 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
         
         return false; 
     }
+    
+    /**
+     * @brief Ripristina le prenotazioni lette dall'archivio all'avvio (ED4.4).
+     *
+     * Le prenotazioni vengono aggiunte cosi' come sono, mantenendo id e
+     * serie di appartenenza, senza ricontrollare dati e sovrapposizioni:
+     * erano gia' state verificate quando sono state inserite la prima volta.
+     * Gli id generati dai successivi inserimenti saranno diversi da quelli
+     * gia' caricati.
+     *
+     * Va chiamato una sola volta, subito dopo la creazione del gestore,
+     * da ContestoApplicazione.avvia().
+     *
+     * @param prenotazioni le prenotazioni caricate dall'archivio; non deve essere null
+     */
+    public void ripristina(List<Prenotazione> prenotazioni){
+        throw new UnsupportedOperationException("da implementare");
+    }
+    
 }
