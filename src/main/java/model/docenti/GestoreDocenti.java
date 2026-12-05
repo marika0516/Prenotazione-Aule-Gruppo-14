@@ -51,6 +51,8 @@ public class GestoreDocenti {
      *        poi aggiorna la chiave nella mappa (FI3.5).
      * @param vecchia email attuale
      * @param nuova nuova email, in formato valido
+     * @throws IllegalArgumentException se la nuova email non è valida
+     * @throws IllegalStateException se la nuova email è già usata (FI3.5)
      */
     public void modificaEmail(String vecchia, String nuova) {
     }
