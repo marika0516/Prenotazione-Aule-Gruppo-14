@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 package gui;
-import applicazione.ContestoApplicazione;
+import it.gruppo14.ContestoApplicazione;
 /**
  * @brief Collega PannelloAule al GestoreAule (BF1, BF2).
  *
