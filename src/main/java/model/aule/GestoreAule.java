@@ -90,4 +90,17 @@ public class GestoreAule {
     public List<Aula> cerca(String codice, String nome, Integer capienzaMin) {
         return new ArrayList<>(); // 
     }
+    
+    /**
+     * @brief Sostituisce l'elenco delle aule con quello indicato.
+     *
+     * Usato all'avvio da ContestoApplicazione per caricare le aule lette
+     * dall'archivio: svuota l'elenco attuale e inserisce le aule ricevute
+     * senza ripetere i controlli dell'inserimento (dati gia' salvati).
+     *
+     * @param elenco aule da ripristinare (se null o vuoto, l'elenco risultante e' vuoto)
+     */
+    public void ripristina(List<Aula> elenco){
+        throw new UnsupportedOperationException("da implementare");
+    }
 }
