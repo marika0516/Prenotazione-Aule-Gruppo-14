@@ -14,8 +14,11 @@ import it.gruppo14.ContestoApplicazione;
  * dati e blocco della cancellazione con prenotazioni restano nel GestoreAule.
  *
  * Gestione degli errori segnalati dal gestore:
- * - IllegalArgumentException (dati non validi): Notificatore.datiNonValidi
- * - IllegalStateException (codice duplicato, aula con prenotazioni): Notificatore.errore
+ * - piano o capienza non numerici: Notificatore.datiNonValidi
+ * - DatiAulaNonValidiException (dati non validi): Notificatore.datiNonValidi
+ * - CodiceAulaDuplicatoException (codice gia' usato, FI1.3): Notificatore.errore
+ * - AulaConPrenotazioniException (aula con prenotazioni, FI1.11): Notificatore.errore
+ * - AulaNonTrovataException (aula non piu' presente): Notificatore.errore
  * - ArchivioException (salvataggio fallito): Notificatore.errore, e
  *   l'operazione non viene dichiarata completata
  */
