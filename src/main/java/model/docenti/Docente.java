@@ -29,7 +29,7 @@ public class Docente implements Comparable<Docente> {
         this.nome = nome;
         this.cognome = cognome;
     }
-
+    
     /** @return l'email del docente */
     public String getEmail() {
         return email;
