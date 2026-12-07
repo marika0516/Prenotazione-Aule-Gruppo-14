@@ -96,4 +96,19 @@ public class GestoreDocenti {
         throw new UnsupportedOperationException("Da implementare");
     }
     
+     /**
+     * @brief Sostituisce l'elenco dei docenti con quello indicato.
+     *
+     * Usato all'avvio da ContestoApplicazione per caricare i docenti
+     * letti dall'archivio. Svuota l'elenco attuale e inserisce i
+     * docenti ricevuti senza ripetere i controlli fatti in inserimento,
+     * perche' si tratta di dati gia' salvati in precedenza.
+     *
+     * @param elenco docenti da ripristinare (se null o vuoto, l'elenco
+     *               risultante e' vuoto)
+     */
+    public void ripristina(List<Docente> elenco ){
+        throw new UnsupportedOperationException("da implementare");
+    }
+    
 }
