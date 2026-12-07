@@ -1,0 +1,103 @@
+@startuml 2-persistenza
+title Parte D - Package persistenza e ContestoApplicazione
+
+skinparam dpi 150
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 70
+hide empty members
+
+package "it.gruppo14" {
+  class ContestoApplicazione {
+    - archivio : Archivio
+    - gestoreAule : GestoreAule
+    - gestoreDocenti : GestoreDocenti
+    - gestorePrenotazioni : GestorePrenotazioni
+    - modificheNonSalvate : boolean
+    + ContestoApplicazione(archivio : Archivio, gestoreAule : GestoreAule, gestoreDocenti : GestoreDocenti, gestorePrenotazioni : GestorePrenotazioni)
+    + {static} avvia(archivio : Archivio) : ContestoApplicazione
+    + salva() : void
+    + haModificheNonSalvate() : boolean
+    + istantanea() : DatiArchivio
+    + getGestoreAule() : GestoreAule
+    + getGestoreDocenti() : GestoreDocenti
+    + getGestorePrenotazioni() : GestorePrenotazioni
+    + getArchivio() : Archivio
+  }
+}
+
+package "persistenza" {
+  interface Archivio {
+    + carica() : DatiArchivio
+    + salva(dati : DatiArchivio) : void
+  }
+
+  class ArchivioFile {
+    + {static} FILE_AULE : String
+    + {static} FILE_DOCENTI : String
+    + {static} FILE_PRENOTAZIONI : String
+    - cartella : Path
+    + ArchivioFile(cartella : Path)
+    + getCartella() : Path
+    + carica() : DatiArchivio
+    + salva(dati : DatiArchivio) : void
+    ~ leggiAule() : List<Aula>
+    ~ leggiDocenti() : List<Docente>
+    ~ leggiPrenotazioni(aule : List<Aula>, docenti : List<Docente>) : List<Prenotazione>
+    ~ campiDi(aula : Aula) : List<String>
+    ~ campiDi(docente : Docente) : List<String>
+    ~ campiDi(p : Prenotazione) : List<String>
+    ~ scriviAtomico(nomeFile : String, righe : List<String>) : void
+  }
+
+  class DatiArchivio {
+    - aule : List<Aula>
+    - docenti : List<Docente>
+    - prenotazioni : List<Prenotazione>
+    + {static} vuoto() : DatiArchivio
+    + getAule() : List<Aula>
+    + getDocenti() : List<Docente>
+    + getPrenotazioni() : List<Prenotazione>
+  }
+
+  class FormatoCsv <<utility>> {
+    + {static} SEPARATORE : char
+    + {static} unisci(campi : List<String>) : String
+    + {static} dividi(riga : String) : List<String>
+  }
+
+  class ArchivioException {
+    + ArchivioException(messaggio : String)
+    + ArchivioException(messaggio : String, causa : Throwable)
+  }
+}
+
+package "model (altre parti)" #EEEEEE {
+  class GestoreAule
+  class GestoreDocenti
+  class GestorePrenotazioni
+  class Aula
+  class Docente
+  class Prenotazione
+}
+
+class Exception
+
+ContestoApplicazione --> "1" Archivio
+ContestoApplicazione --> "1" GestoreAule
+ContestoApplicazione --> "1" GestoreDocenti
+ContestoApplicazione --> "1" GestorePrenotazioni
+ContestoApplicazione ..> DatiArchivio : istantanea
+
+Archivio <|.. ArchivioFile
+Archivio ..> DatiArchivio : carica / salva
+Archivio ..> ArchivioException : <<throws>>
+ArchivioFile ..> FormatoCsv : usa
+Exception <|-- ArchivioException
+
+DatiArchivio o-- "*" Aula
+DatiArchivio o-- "*" Docente
+DatiArchivio o-- "*" Prenotazione
+@enduml

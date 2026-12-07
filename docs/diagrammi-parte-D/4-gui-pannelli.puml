@@ -1,0 +1,117 @@
+@startuml 4-gui-pannelli
+title Parte D - GUI: pannelli (viste passive)
+
+skinparam dpi 150
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 60
+hide empty members
+
+class JPanel
+
+package "gui" {
+  class FinestraPrincipale
+
+  class PannelloAule {
+    + mostraAule(aule : List<Aula>) : void
+    + getAulaSelezionata() : Optional<Aula>
+    + riempiModulo(aula : Aula) : void
+    + svuotaModulo() : void
+    + getCodice() : String
+    + getNome() : String
+    + getEdificio() : String
+    + getPiano() : String
+    + getCapienza() : String
+    + getRicercaNome() : String
+    + getRicercaCodice() : String
+    + getRicercaCapienza() : String
+    + aggiungiAscoltatoreInserisci(a : ActionListener) : void
+    + aggiungiAscoltatoreModifica(a : ActionListener) : void
+    + aggiungiAscoltatoreCancella(a : ActionListener) : void
+    + aggiungiAscoltatoreAnnulla(a : ActionListener) : void
+    + aggiungiAscoltatoreCerca(a : ActionListener) : void
+    + aggiungiAscoltatoreSelezione(a : Runnable) : void
+  }
+
+  class PannelloDocenti {
+    + mostraDocenti(docenti : List<Docente>) : void
+    + getDocenteSelezionato() : Optional<Docente>
+    + riempiModulo(docente : Docente) : void
+    + svuotaModulo() : void
+    + getEmail() : String
+    + getNome() : String
+    + getCognome() : String
+    + getRicercaCognome() : String
+    + getRicercaEmail() : String
+    + aggiungiAscoltatoreInserisci(a : ActionListener) : void
+    + aggiungiAscoltatoreModifica(a : ActionListener) : void
+    + aggiungiAscoltatoreCancella(a : ActionListener) : void
+    + aggiungiAscoltatoreAnnulla(a : ActionListener) : void
+    + aggiungiAscoltatoreCercaCognome(a : ActionListener) : void
+    + aggiungiAscoltatoreCercaEmail(a : ActionListener) : void
+    + aggiungiAscoltatoreSelezione(a : Runnable) : void
+  }
+
+  class PannelloDisponibilita {
+    + getData() : String
+    + getOraInizio() : String
+    + getOraFine() : String
+    + mostraAuleDisponibili(aule : List<Aula>) : void
+    + mostraNessunRisultato() : void
+    + svuota() : void
+    + aggiungiAscoltatoreCerca(a : ActionListener) : void
+    + aggiungiAscoltatoreAnnulla(a : ActionListener) : void
+  }
+
+  class PannelloNuovaPrenotazione {
+    + impostaScelte(aule : List<Aula>, docenti : List<Docente>) : void
+    + getAula() : Optional<Aula>
+    + getDocente() : Optional<Docente>
+    + getTipo() : TipoAttivita
+    + getDenominazione() : String
+    + getDataInizio() : String
+    + getOraInizio() : String
+    + getDataFine() : String
+    + getOraFine() : String
+    + isRicorrente() : boolean
+    + getInizioRicorrenza() : String
+    + getFineRicorrenza() : String
+    + abilitaCampiRicorrenza(abilitati : boolean) : void
+    + svuota() : void
+    + aggiungiAscoltatoreConferma(a : ActionListener) : void
+    + aggiungiAscoltatoreAnnulla(a : ActionListener) : void
+    + aggiungiAscoltatoreRicorrente(a : ActionListener) : void
+  }
+
+  class PannelloPrenotazioni {
+    + mostraPrenotazioni(prenotazioni : List<Prenotazione>) : void
+    + mostraDettagli(p : Prenotazione) : void
+    + getPrenotazioneSelezionata() : Optional<Prenotazione>
+    + impostaScelteFiltri(aule : List<Aula>, docenti : List<Docente>) : void
+    + getFiltroAula() : Optional<Aula>
+    + getFiltroDocente() : Optional<Docente>
+    + azzeraFiltri() : void
+    + aggiungiAscoltatoreFiltra(a : ActionListener) : void
+    + aggiungiAscoltatoreRimuoviFiltri(a : ActionListener) : void
+    + aggiungiAscoltatoreMostraSerie(a : ActionListener) : void
+    + aggiungiAscoltatoreCancella(a : ActionListener) : void
+    + aggiungiAscoltatoreCancellaSerie(a : ActionListener) : void
+    + aggiungiAscoltatoreSelezione(a : Runnable) : void
+  }
+}
+
+JPanel <|-- PannelloAule
+JPanel <|-- PannelloDocenti
+JPanel <|-- PannelloDisponibilita
+JPanel <|-- PannelloNuovaPrenotazione
+JPanel <|-- PannelloPrenotazioni
+
+' composizione: i pannelli sono attributi final creati nel costruttore della finestra
+FinestraPrincipale *-- "1" PannelloAule
+FinestraPrincipale *-- "1" PannelloDocenti
+FinestraPrincipale *-- "1" PannelloDisponibilita
+FinestraPrincipale *-- "1" PannelloNuovaPrenotazione
+FinestraPrincipale *-- "1" PannelloPrenotazioni
+@enduml
