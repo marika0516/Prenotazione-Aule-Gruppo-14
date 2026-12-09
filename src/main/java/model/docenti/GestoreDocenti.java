@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Collections;
 
 /**
  * @brief Gestisce l'insieme dei docenti: inserimento, modifica,
@@ -34,6 +35,10 @@ public class GestoreDocenti {
      * @throws EmailDuplicataException se l'email e' gia' presente (FI3.3)
      */
     public void inserisci(Docente docente) throws EmailDuplicataException{
+        if (docenti.containsKey(docente.getEmail())) {
+            throw new EmailDuplicataException("Esiste già un docente con email " + docente.getEmail());
+        }
+        docenti.put(docente.getEmail(), docente);
     }
 
     /**
@@ -45,6 +50,13 @@ public class GestoreDocenti {
      * @throws DatiDocenteNonValidiException se nome o cognome sono vuoti (FI3.2)
      */
     public void modifica(String email, String nome, String cognome) throws DocenteNonTrovatoException, DatiDocenteNonValidiException{
+        Docente d = docenti.get(email);
+        if (d == null) {
+            throw new DocenteNonTrovatoException("Nessun docente con email " + email);
+        }
+        new Docente(email, nome, cognome);
+        d.setNome(nome);
+        d.setCognome(cognome);
     }
 
     /**
@@ -57,6 +69,16 @@ public class GestoreDocenti {
      * @throws EmailDuplicataException se la nuova email e' gia' usata (FI3.5)
      */
     public void modificaEmail(String vecchia, String nuova) throws DocenteNonTrovatoException, DatiDocenteNonValidiException, EmailDuplicataException{
+        Docente d = docenti.get(vecchia);
+        if (d == null) {
+            throw new DocenteNonTrovatoException("Nessun docente con email " + vecchia);
+        }
+        if (nuova != null && docenti.containsKey(nuova.trim()) && !nuova.trim().equals(vecchia)) {
+            throw new EmailDuplicataException("Esiste già un docente con email " + nuova);
+        }
+        d.setEmail(nuova);
+        docenti.remove(vecchia);
+        docenti.put(d.getEmail(), d);
     }
 
     /**
@@ -67,6 +89,13 @@ public class GestoreDocenti {
      * @throws DocenteConPrenotazioniException se il docente ha prenotazioni (FI3.9)
      */
     public void cancella(String email) throws DocenteNonTrovatoException, DocenteConPrenotazioniException{
+         if (!docenti.containsKey(email)) {
+            throw new DocenteNonTrovatoException("Nessun docente con email " + email);
+        }
+        if (verificaPrenotazioni.haPrenotazioniDocente(email)) {
+            throw new DocenteConPrenotazioniException("Il docente " + email + " ha prenotazioni e non può essere cancellato");
+        }
+        docenti.remove(email);
     }
 
     /**
@@ -83,7 +112,9 @@ public class GestoreDocenti {
      * @return copia della lista dei docenti
      */
     public List<Docente> elenco() {
-        return new ArrayList<>(docenti.values());
+         List<Docente> lista = new ArrayList<>(docenti.values());
+        Collections.sort(lista);
+        return lista;
     }
     
     /**
