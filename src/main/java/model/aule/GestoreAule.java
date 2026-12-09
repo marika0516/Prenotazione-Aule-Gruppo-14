@@ -38,6 +38,10 @@ public class GestoreAule {
      * @throws CodiceAulaDuplicatoException se esiste già un'aula con lo stesso codice (FI1.3)
      */
     public void inserisci(Aula aula) throws CodiceAulaDuplicatoException {
+        if (aule.containsKey(aula.getCodice())) {
+            throw new CodiceAulaDuplicatoException("Esiste già un'aula con codice " + aula.getCodice());
+        }
+        aule.put(aula.getCodice(), aula);
     }
 
     /**
@@ -50,8 +54,16 @@ public class GestoreAule {
      * @throws AulaNonTrovataException se non esiste un'aula con il codice indicato
      * @throws DatiAulaNonValidiException se i nuovi dati non sono validi
      */
-    public void modifica(String codice, String nome, String edificio, int piano, int capienza)
-            throws AulaNonTrovataException, DatiAulaNonValidiException {
+    public void modifica(String codice, String nome, String edificio, int piano, int capienza) throws AulaNonTrovataException, DatiAulaNonValidiException {
+        Aula aula = aule.get(codice);
+        if (aula == null) {
+            throw new AulaNonTrovataException("Nessuna aula con codice " + codice);
+        }
+        new Aula(codice, nome, edificio, piano, capienza); // lancia DatiAulaNonValidiException se i dati non vanno bene
+        aula.setNome(nome);
+        aula.setEdificio(edificio);
+        aula.setPiano(piano);
+        aula.setCapienza(capienza);
     }
 
     /**
@@ -61,6 +73,14 @@ public class GestoreAule {
      * @throws AulaConPrenotazioniException se l'aula ha prenotazioni (FI1.11)
      */
     public void cancella(String codice) throws AulaNonTrovataException, AulaConPrenotazioniException {
+        if (!aule.containsKey(codice)) {
+            throw new AulaNonTrovataException("Nessuna aula con codice " + codice);
+        }
+        if (verificaPrenotazioni.haPrenotazioni(codice)) {
+            throw new AulaConPrenotazioniException("L'aula " + codice + " ha prenotazioni e non può essere cancellata");
+        }
+        aule.remove(codice);
+    
     }
 
     /**
@@ -82,13 +102,22 @@ public class GestoreAule {
 
     /**
      * @brief Cerca le aule combinando i criteri; quelli null o vuoti vengono ignorati (FI2.2-2.6).
-     * @param codice codice esatto
      * @param nome testo contenuto nel nome
-     * @param capienzaMin capienza minima
+    * @param codice codice esatto
+    * @param capienzaMin capienza minima
      * @return aule trovate (lista vuota se nessuna)
      */
-    public List<Aula> cerca(String codice, String nome, Integer capienzaMin) {
-        return new ArrayList<>(); // 
+    public List<Aula> cerca(String nome, String codice, Integer capienzaMin) {
+        List<Aula> risultato = new ArrayList<>();
+        for (Aula a : aule.values()) {
+            boolean okCodice = codice == null || codice.trim().isEmpty() || a.getCodice().equalsIgnoreCase(codice.trim());
+            boolean okNome = nome == null || nome.trim().isEmpty() || a.getNome().toLowerCase().contains(nome.trim().toLowerCase());
+            boolean okCapienza = capienzaMin == null || a.getCapienza() >= capienzaMin;
+        if (okCodice && okNome && okCapienza) {
+            risultato.add(a);
+        }
+    }
+        return risultato;
     }
     
     /**
@@ -101,6 +130,11 @@ public class GestoreAule {
      * @param elenco aule da ripristinare (se null o vuoto, l'elenco risultante e' vuoto)
      */
     public void ripristina(List<Aula> elenco){
-        throw new UnsupportedOperationException("da implementare");
+        aule.clear();
+        if (elenco != null) {
+            for (Aula a : elenco) {
+                aule.put(a.getCodice(), a);
+            }
+        }
     }
 }
