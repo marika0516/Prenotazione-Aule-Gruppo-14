@@ -1,0 +1,83 @@
+@startuml 1-panoramica
+title Parte D - Panoramica (solo classi e relazioni)
+
+skinparam dpi 150
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 60
+hide members
+hide empty members
+
+package "it.gruppo14" {
+  class App
+  class ContestoApplicazione
+}
+
+package "gui" {
+  class FinestraPrincipale
+  interface Notificatore
+  class NotificatoreSwing
+  class ControllerAule
+  class ControllerDocenti
+  class ControllerInserimentoPrenotazione
+  class ControllerConsultazionePrenotazioni
+  class PannelloAule
+  class PannelloDocenti
+  class PannelloDisponibilita
+  class PannelloNuovaPrenotazione
+  class PannelloPrenotazioni
+}
+
+package "persistenza" {
+  interface Archivio
+  class ArchivioFile
+  class DatiArchivio
+  class FormatoCsv
+  class ArchivioException
+}
+
+package "model (altre parti)" #EEEEEE {
+  class GestoreAule
+  class GestoreDocenti
+  class GestorePrenotazioni
+}
+
+' avvio
+App ..> ArchivioFile : <<create>>
+App ..> ContestoApplicazione : avvia
+App ..> FinestraPrincipale : <<create>>
+
+' contesto
+ContestoApplicazione --> Archivio
+ContestoApplicazione --> GestoreAule
+ContestoApplicazione --> GestoreDocenti
+ContestoApplicazione --> GestorePrenotazioni
+
+' persistenza
+Archivio <|.. ArchivioFile
+Archivio ..> DatiArchivio
+Archivio ..> ArchivioException : <<throws>>
+ArchivioFile ..> FormatoCsv
+
+' finestra
+FinestraPrincipale --> ContestoApplicazione
+FinestraPrincipale *-- PannelloAule
+FinestraPrincipale *-- PannelloDocenti
+FinestraPrincipale *-- PannelloDisponibilita
+FinestraPrincipale *-- PannelloNuovaPrenotazione
+FinestraPrincipale *-- PannelloPrenotazioni
+
+' notificatore
+Notificatore <|.. NotificatoreSwing
+
+' controller -> viste
+ControllerAule --> PannelloAule
+ControllerDocenti --> PannelloDocenti
+ControllerInserimentoPrenotazione --> PannelloNuovaPrenotazione
+ControllerInserimentoPrenotazione --> PannelloDisponibilita
+ControllerConsultazionePrenotazioni --> PannelloPrenotazioni
+
+note "Ogni controller ha anche un riferimento\na ContestoApplicazione e a Notificatore\n(vedi diagramma 3)" as N1
+@enduml

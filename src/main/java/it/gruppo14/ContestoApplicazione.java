@@ -55,11 +55,19 @@ public class ContestoApplicazione {
     }
     /**
      * @brief Carica l'archivio e costruisce i tre gestori con i dati letti.
+     *
+     * E' l'unico punto in cui gli oggetti vengono creati e collegati
+     * (composition root). Ordine:
+     * -# carica i dati con archivio.carica();
+     * -# crea GestorePrenotazioni;
+     * -# crea GestoreAule e GestoreDocenti passando GestorePrenotazioni
+     *    come VerificaPrenotazioni e VerificaPrenotazioniDocente (FI1.11, FI3.9);
+     * -# consegna a ciascun gestore le entita' lette, con ripristina() (ED4.4).
+     *
      * @param archivio l'archivio da cui caricare
      * @return il contesto pronto per la GUI
      * @throws ArchivioException se l'archivio esiste ma non puo' essere letto
      */
-    
     public static ContestoApplicazione avvia(Archivio archivio) throws ArchivioException{
         throw new UnsupportedOperationException("Da implementare");
     }

@@ -5,6 +5,7 @@
  */
 package model.docenti;
 
+import java.util.Objects;
 /**
  * @brief Rappresenta un docente, identificato in modo univoco dall'email (FI3.x).
  * @author mcava
@@ -23,10 +24,11 @@ public class Docente implements Comparable<Docente> {
      * @param email email del docente, in formato valido (FI3.2)
      * @param nome nome del docente, non vuoto
      * @param cognome cognome del docente, non vuoto
+     * @throws DatiDocenteNonValidiException se un campo e' vuoto o l'email non e' valida (FI3.2)
      */
     public Docente(String email, String nome, String cognome) throws DatiDocenteNonValidiException{
-        if(email == null || email.trim().isEmpty() || nome == null || nome.trim().isEmpty() || cognome == null || cognome.trim().isEmpty()){
-            throw new DatiDocenteNonValidiException("Email, nome e cognome sono obbligatori");
+        if (email == null || email.trim().isEmpty() || nome == null || nome.trim().isEmpty() || cognome == null || cognome.trim().isEmpty()) {
+        throw new DatiDocenteNonValidiException("Email, nome e cognome sono obbligatori");
         }
         this.email = email.trim();
         this.nome = nome.trim();
@@ -52,25 +54,37 @@ public class Docente implements Comparable<Docente> {
      * @brief Modifica l'email. Visibilità di package: la usa solo
      *        GestoreDocenti dopo aver controllato l'unicità (FI3.5).
      * @param email nuova email
+     * @throws DatiDocenteNonValidiException se il valore e' vuoto o non valido.
      */
-    void setEmail(String email) {
-        this.email = email;
+    void setEmail(String email) throws DatiDocenteNonValidiException{
+        if (email == null || email.trim().isEmpty()) {
+            throw new DatiDocenteNonValidiException("L'e-mail è obbligatoria");
+        }
+        this.email = email.trim();
     }
 
     /**
      * @brief Modifica il nome (FI3.6).
      * @param nome nuovo nome, non vuoto
+     * @throws DatiDocenteNonValidiException se il valore e' vuoto.
      */
-    public void setNome(String nome) {
-        this.nome = nome;
+    public void setNome(String nome) throws DatiDocenteNonValidiException{
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new DatiDocenteNonValidiException("Il nome è obbligatorio");
+        }
+        this.nome = nome.trim();
     }
 
     /**
      * @brief Modifica il cognome (FI3.7).
      * @param cognome nuovo cognome, non vuoto
+     * @throws DatiDocenteNonValidiException se il valore e' vuoto.
      */
-    public void setCognome(String cognome) {
-        this.cognome = cognome;
+    public void setCognome(String cognome) throws DatiDocenteNonValidiException{
+        if (cognome == null || cognome.trim().isEmpty()) {
+            throw new DatiDocenteNonValidiException("Il cognome è obbligatorio");
+        }
+        this.cognome = cognome.trim();
     }
 
     /**
@@ -86,6 +100,7 @@ public class Docente implements Comparable<Docente> {
         if (!(o instanceof Docente)){
             return false;
         } 
+        return email.equals(((Docente) o).email);
     }
 
     /**
@@ -103,7 +118,7 @@ public class Docente implements Comparable<Docente> {
      */
     @Override
     public String toString() {
-        return cognome + " " + nome + " (" + email + ")";;
+        return cognome + " " + nome + " (" + email + ")";
     }
 
     /**

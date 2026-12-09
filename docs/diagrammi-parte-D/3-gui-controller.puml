@@ -1,0 +1,118 @@
+@startuml 3-gui-controller
+title Parte D - GUI: finestra, controller e notificatore
+
+skinparam dpi 150
+skinparam defaultFontSize 14
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 70
+hide empty members
+
+package "gui" {
+  class FinestraPrincipale {
+    - contesto : ContestoApplicazione
+    - schede : JTabbedPane
+    + FinestraPrincipale(contesto : ContestoApplicazione)
+    ~ creaSchede() : void
+    ~ collegaController() : void
+    ~ collegaCambioScheda() : void
+    ~ gestisciChiusura() : void
+  }
+
+  class ControllerAule {
+    - vista : PannelloAule
+    + ControllerAule(vista : PannelloAule, contesto : ContestoApplicazione, notificatore : Notificatore)
+    + inizializza() : void
+    ~ inserisci() : void
+    ~ modifica() : void
+    ~ cancella() : void
+    ~ annulla() : void
+    ~ cerca() : void
+    ~ aggiornaElenco() : void
+  }
+
+  class ControllerDocenti {
+    - vista : PannelloDocenti
+    + ControllerDocenti(vista : PannelloDocenti, contesto : ContestoApplicazione, notificatore : Notificatore)
+    + inizializza() : void
+    ~ inserisci() : void
+    ~ modifica() : void
+    ~ cancella() : void
+    ~ annulla() : void
+    ~ cercaPerCognome() : void
+    ~ cercaPerEmail() : void
+    ~ aggiornaElenco() : void
+  }
+
+  class ControllerInserimentoPrenotazione {
+    - vistaInserimento : PannelloNuovaPrenotazione
+    - vistaDisponibilita : PannelloDisponibilita
+    + ControllerInserimentoPrenotazione(vistaInserimento : PannelloNuovaPrenotazione, vistaDisponibilita : PannelloDisponibilita, contesto : ContestoApplicazione, notificatore : Notificatore)
+    + inizializza() : void
+    + aggiornaScelte() : void
+    ~ cercaDisponibili() : void
+    ~ annullaRicerca() : void
+    ~ conferma() : void
+    ~ annullaInserimento() : void
+    ~ cambiaRicorrente() : void
+  }
+
+  class ControllerConsultazionePrenotazioni {
+    - vista : PannelloPrenotazioni
+    + ControllerConsultazionePrenotazioni(vista : PannelloPrenotazioni, contesto : ContestoApplicazione, notificatore : Notificatore)
+    + inizializza() : void
+    + aggiornaElenco() : void
+    ~ mostraDettagli() : void
+    ~ applicaFiltri() : void
+    ~ rimuoviFiltri() : void
+    ~ mostraSerie() : void
+    ~ cancella() : void
+    ~ cancellaFuturaSerie() : void
+  }
+
+  interface Notificatore {
+    + conferma(messaggio : String) : void
+    + errore(messaggio : String) : void
+    + datiNonValidi(messaggio : String) : void
+    + sovrapposizione(messaggio : String) : void
+    + chiediConferma(domanda : String) : boolean
+  }
+
+  class NotificatoreSwing {
+    - finestraMadre : Component
+    + NotificatoreSwing(finestraMadre : Component)
+  }
+}
+
+package "it.gruppo14" {
+  class ContestoApplicazione
+}
+
+class JFrame
+
+JFrame <|-- FinestraPrincipale
+Notificatore <|.. NotificatoreSwing
+
+FinestraPrincipale --> "1" ContestoApplicazione
+FinestraPrincipale ..> NotificatoreSwing : <<create>>
+FinestraPrincipale ..> ControllerAule : <<create>>
+FinestraPrincipale ..> ControllerDocenti : <<create>>
+FinestraPrincipale ..> ControllerInserimentoPrenotazione : <<create>>
+FinestraPrincipale ..> ControllerConsultazionePrenotazioni : <<create>>
+
+ControllerAule --> "1" Notificatore
+ControllerDocenti --> "1" Notificatore
+ControllerInserimentoPrenotazione --> "1" Notificatore
+ControllerConsultazionePrenotazioni --> "1" Notificatore
+
+ControllerAule --> "1" ContestoApplicazione
+ControllerDocenti --> "1" ContestoApplicazione
+ControllerInserimentoPrenotazione --> "1" ContestoApplicazione
+ControllerConsultazionePrenotazioni --> "1" ContestoApplicazione
+
+note bottom of NotificatoreSwing
+  Implementa i cinque metodi di Notificatore
+  con finestre JOptionPane.
+end note
+@enduml
