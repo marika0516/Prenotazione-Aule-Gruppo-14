@@ -112,7 +112,7 @@ public class GestoreDocenti {
      * @return copia della lista dei docenti
      */
     public List<Docente> elenco() {
-         List<Docente> lista = new ArrayList<>(docenti.values());
+        List<Docente> lista = new ArrayList<>(docenti.values());
         Collections.sort(lista);
         return lista;
     }
@@ -127,7 +127,13 @@ public class GestoreDocenti {
      * @return docenti trovati, ordinati per cognome e nome (lista vuota se nessuno)
      */
     public List<Docente> cercaPerCognome(String cognome) {
-        throw new UnsupportedOperationException("Da implementare");
+        List<Docente> risultato = new ArrayList<>();
+        for (Docente d : elenco()) {
+            if (cognome == null || cognome.trim().isEmpty() || d.getCognome().toLowerCase().contains(cognome.trim().toLowerCase())) {
+                risultato.add(d);
+            }
+        }
+        return risultato;
     }
     
      /**
@@ -142,7 +148,12 @@ public class GestoreDocenti {
      *               risultante e' vuoto)
      */
     public void ripristina(List<Docente> elenco ){
-        throw new UnsupportedOperationException("da implementare");
+        docenti.clear();
+        if (elenco != null) {
+            for (Docente d : elenco) {
+                docenti.put(d.getEmail(), d);
+            }
+        }
     }
     
 }
