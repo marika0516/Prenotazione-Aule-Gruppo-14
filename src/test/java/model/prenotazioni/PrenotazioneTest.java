@@ -29,11 +29,13 @@ public class PrenotazioneTest {
     public void creaPrenotazioneValida() throws Exception {
         Prenotazione p = crea("P1", ore10, ore12);
         assertEquals("P1", p.getId());
-        assertEquals(aula, p.getAula());
-        assertEquals(docente, p.getDocente());
+        assertSame(aula, p.getAula());
+        assertSame(docente, p.getDocente());
         assertEquals(TipoAttivita.LEZIONE, p.getTipo());
+        assertEquals("Analisi", p.getDenominazione());
         assertEquals(ore10, p.getInizio());
         assertEquals(ore12, p.getFine());
+        assertNull(p.getRicorrenza());
         assertFalse(p.isRicorrente());
     }
 
@@ -70,6 +72,7 @@ public class PrenotazioneTest {
         Prenotazione a = crea("P1", ore10, ore12);
         Prenotazione b = crea("P2", ore12, ore14);
         assertFalse(a.siSovrapponeA(b));
+        assertFalse(b.siSovrapponeA(a));
     }
 
     @Test
@@ -77,6 +80,7 @@ public class PrenotazioneTest {
         Ricorrenza r = new Ricorrenza("S1", ore10.toLocalDate(), ore10.toLocalDate().plusWeeks(3));
         Prenotazione p = new Prenotazione("P1", aula, docente, TipoAttivita.LEZIONE, "Analisi", ore10, ore12, r);
         assertTrue(p.isRicorrente());
+        assertSame(r, p.getRicorrenza());
     }
 
     @Test
