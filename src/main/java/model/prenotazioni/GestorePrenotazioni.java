@@ -8,26 +8,32 @@ import model.aule.Aula;
 import model.aule.VerificaPrenotazioni;
 import model.docenti.Docente;
 import model.docenti.VerificaPrenotazioniDocente;
+import java.util.UUID;
+import java.util.Collections;
 
 /**
  * @brief Gestisce le prenotazioni: inserimento singolo e ricorrente con
- *        controllo dei conflitti, ricerca, filtri e cancellazione.
- *        Implementa le interfacce di A e B per bloccare la cancellazione
- *        di aule e docenti che hanno prenotazioni (FI1.11, FI3.9).
+ * controllo dei conflitti, ricerca, filtri e cancellazione. Implementa le
+ * interfacce di A e B per bloccare la cancellazione di aule e docenti che hanno
+ * prenotazioni (FI1.11, FI3.9).
  */
 public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenotazioniDocente {
 
-    /** @brief Tutte le prenotazioni registrate. */
+    /**
+     * @brief Tutte le prenotazioni registrate.
+     */
     private List<Prenotazione> prenotazioni;
 
-    /** @brief Crea un gestore senza prenotazioni. */
+    /**
+     * @brief Crea un gestore senza prenotazioni.
+     */
     public GestorePrenotazioni() {
         this.prenotazioni = new ArrayList<>();
     }
 
     /**
-     * @brief Inserisce una prenotazione singola, dopo aver controllato
-     *        dati e conflitti (FI6.x).
+     * @brief Inserisce una prenotazione singola, dopo aver controllato dati e
+     * conflitti (FI6.x).
      * @param aula aula da prenotare
      * @param docente docente che prenota
      * @param tipo tipo di attività
@@ -37,13 +43,18 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
      * @return la prenotazione creata
      */
     public Prenotazione inserisciSingola(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDateTime inizio, LocalDateTime fine) throws DatiPrenotazioneNonValidiException, ConflittoPrenotazioneException {
-        
-        return null; 
+        Prenotazione p = new Prenotazione(UUID.randomUUID().toString(), aula, docente, tipo, denominazione, inizio, fine, null);
+        List<Conflitto> conflitti = trovaConflitti(p);
+        if (!conflitti.isEmpty()) {
+            throw new ConflittoPrenotazioneException(conflitti);
+        }
+        prenotazioni.add(p);
+        return p;
     }
 
     /**
-     * @brief Inserisce una serie settimanale fino a dataTermine compresa;
-     *        se anche una sola occorrenza è in conflitto, non inserisce nulla (FI7.x).
+     * @brief Inserisce una serie settimanale fino a dataTermine compresa; se
+     * anche una sola occorrenza è in conflitto, non inserisce nulla (FI7.x).
      * @param aula aula da prenotare
      * @param docente docente che prenota
      * @param tipo tipo di attività
@@ -54,19 +65,44 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
      * @return le prenotazioni create
      */
     public List<Prenotazione> inserisciRicorrente(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDateTime inizio, LocalDateTime fine, LocalDate dataTermine) throws DatiPrenotazioneNonValidiException, ConflittoPrenotazioneException {
-        
-        return new ArrayList<>();
+        Ricorrenza serie = new Ricorrenza(UUID.randomUUID().toString(), inizio.toLocalDate(), dataTermine);
+        List<Prenotazione> nuove = new ArrayList<>();
+        List<Conflitto> conflitti = new ArrayList<>();
+        LocalDateTime i = inizio;
+        LocalDateTime f = fine;
+        while (!i.toLocalDate().isAfter(dataTermine)) {
+            Prenotazione p = new Prenotazione(UUID.randomUUID().toString(), aula, docente, tipo, denominazione, i, f, serie);
+            conflitti.addAll(trovaConflitti(p));
+            nuove.add(p);
+            i = i.plusWeeks(1);
+            f = f.plusWeeks(1);
+        }
+        if (!conflitti.isEmpty()) {
+            throw new ConflittoPrenotazioneException(conflitti);
+        }
+        prenotazioni.addAll(nuove);
+        return nuove;
     }
 
     /**
-     * @brief Cerca le prenotazioni esistenti che si sovrappongono alla candidata
-     *        nella stessa aula o con lo stesso docente (FI6.15, FI7.9).
+     * @brief Cerca le prenotazioni esistenti che si sovrappongono alla
+     * candidata nella stessa aula o con lo stesso docente (FI6.15, FI7.9).
      * @param candidata prenotazione da verificare
      * @return i conflitti trovati (lista vuota se nessuno)
      */
     private List<Conflitto> trovaConflitti(Prenotazione candidata) {
-        
-        return new ArrayList<>(); 
+        List<Conflitto> conflitti = new ArrayList<>();
+        for (Prenotazione esistente : prenotazioni) {
+            if (esistente.siSovrapponeA(candidata)) {
+                if (esistente.getAula().getCodice().equals(candidata.getAula().getCodice())) {
+                    conflitti.add(new Conflitto(esistente, TipoConflitto.AULA));
+                }
+                if (esistente.getDocente().getEmail().equals(candidata.getDocente().getEmail())) {
+                    conflitti.add(new Conflitto(esistente, TipoConflitto.DOCENTE));
+                }
+            }
+        }
+        return conflitti;
     }
 
     /**
@@ -77,8 +113,20 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
      * @return le aule senza prenotazioni sovrapposte
      */
     public List<Aula> auleDisponibili(LocalDateTime inizio, LocalDateTime fine, List<Aula> aule) {
-        
-        return new ArrayList<>();
+        List<Aula> libere = new ArrayList<>();
+        for (Aula a : aule) {
+            boolean occupata = false;
+            for (Prenotazione p : prenotazioni) {
+                if (p.getAula().getCodice().equals(a.getCodice()) && p.getInizio().isBefore(fine) && inizio.isBefore(p.getFine())) {
+                    occupata = true;
+                    break;
+                }
+            }
+            if (!occupata) {
+                libere.add(a);
+            }
+        }
+        return libere;
     }
 
     /**
@@ -86,8 +134,9 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
      * @return copia ordinata della lista
      */
     public List<Prenotazione> elencoOrdinato() {
-        
-        return new ArrayList<>(); 
+        List<Prenotazione> copia = new ArrayList<>(prenotazioni);
+        Collections.sort(copia);
+        return copia;
     }
 
     /**
@@ -96,8 +145,14 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
      * @return le prenotazioni della serie
      */
     public List<Prenotazione> getSerie(String idSerie) {
-        
-        return new ArrayList<>(); 
+        List<Prenotazione> risultato = new ArrayList<>();
+        for (Prenotazione p : prenotazioni) {
+            if (p.isRicorrente() && p.getRicorrenza().getIdSerie().equals(idSerie)) {
+                risultato.add(p);
+            }
+        }
+        Collections.sort(risultato);
+        return risultato;
     }
 
     /**
@@ -107,8 +162,15 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
      * @return le prenotazioni che rispettano i filtri
      */
     public List<Prenotazione> filtra(Aula aula, Docente docente) {
-        
-        return new ArrayList<>(); 
+        List<Prenotazione> risultato = new ArrayList<>();
+        for (Prenotazione p : elencoOrdinato()) {
+            boolean okAula = aula == null || p.getAula().getCodice().equals(aula.getCodice());
+            boolean okDocente = docente == null || p.getDocente().getEmail().equals(docente.getEmail());
+            if (okAula && okDocente) {
+                risultato.add(p);
+            }
+        }
+        return risultato;
     }
 
     /**
@@ -116,18 +178,24 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
      * @param prenotazione prenotazione da cancellare
      */
     public void cancella(Prenotazione prenotazione) {
-        
+        prenotazioni.remove(prenotazione);
     }
 
     /**
-     * @brief Conta le occorrenze future di una serie, da mostrare nella conferma.
+     * @brief Conta le occorrenze future di una serie, da mostrare nella
+     * conferma.
      * @param idSerie identificativo della serie
      * @param da istante da cui contare
      * @return numero di occorrenze future
      */
     public int contaFutureSerie(String idSerie, LocalDateTime da) {
-        
-        return 0;
+        int n = 0;
+        for (Prenotazione p : getSerie(idSerie)) {
+            if (!p.getInizio().isBefore(da)) {
+                n++;
+            }
+        }
+        return n;
     }
 
     /**
@@ -137,8 +205,14 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
      * @return numero di occorrenze cancellate
      */
     public int cancellaFutureSerie(String idSerie, LocalDateTime da) {
-        
-        return 0;
+        int n = 0;
+        for (Prenotazione p : getSerie(idSerie)) {
+            if (!p.getInizio().isBefore(da)) {
+                prenotazioni.remove(p);
+                n++;
+            }
+        }
+        return n;
     }
 
     /**
@@ -147,9 +221,13 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
      * @return true se l'aula ha almeno una prenotazione
      */
     @Override
-    public boolean haPrenotazioni(String codiceAula){
-        
-        return false; 
+    public boolean haPrenotazioni(String codiceAula) {
+        for (Prenotazione p : prenotazioni) {
+            if (p.getAula().getCodice().equals(codiceAula)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -159,26 +237,30 @@ public class GestorePrenotazioni implements VerificaPrenotazioni, VerificaPrenot
      */
     @Override
     public boolean haPrenotazioniDocente(String email) {
-        
-        return false; 
+        for (Prenotazione p : prenotazioni) {
+            if (p.getDocente().getEmail().equals(email)) {
+                return true;
+            }
+        }
+        return false;
     }
-    
+
     /**
      * @brief Ripristina le prenotazioni lette dall'archivio all'avvio (ED4.4).
      *
-     * Le prenotazioni vengono aggiunte cosi' come sono, mantenendo id e
-     * serie di appartenenza, senza ricontrollare dati e sovrapposizioni:
-     * erano gia' state verificate quando sono state inserite la prima volta.
-     * Gli id generati dai successivi inserimenti saranno diversi da quelli
-     * gia' caricati.
+     * Le prenotazioni vengono aggiunte cosi' come sono, mantenendo id e serie
+     * di appartenenza, senza ricontrollare dati e sovrapposizioni: erano gia'
+     * state verificate quando sono state inserite la prima volta. Gli id
+     * generati dai successivi inserimenti saranno diversi da quelli gia'
+     * caricati.
      *
-     * Va chiamato una sola volta, subito dopo la creazione del gestore,
-     * da ContestoApplicazione.avvia().
+     * Va chiamato una sola volta, subito dopo la creazione del gestore, da
+     * ContestoApplicazione.avvia().
      *
-     * @param prenotazioni le prenotazioni caricate dall'archivio; non deve essere null
+     * @param prenotazioni le prenotazioni caricate dall'archivio; non deve
+     * essere null
      */
-    public void ripristina(List<Prenotazione> prenotazioni){
-        throw new UnsupportedOperationException("da implementare");
+    public void ripristina(List<Prenotazione> prenotazioni) {
+        this.prenotazioni.addAll(prenotazioni);
     }
-    
 }

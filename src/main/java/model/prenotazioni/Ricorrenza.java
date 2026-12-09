@@ -22,6 +22,15 @@ public class Ricorrenza {
      * @param dataFine data dell'ultima occorrenza, non precedente a dataInizio (FI7.4)
      */
     public Ricorrenza(String id, LocalDate dataInizio, LocalDate dataFine) throws DatiPrenotazioneNonValidiException {
+        
+        if (id == null || dataInizio == null || dataFine == null){
+            throw new DatiPrenotazioneNonValidiException("Dati ricorrenza mancanti");
+        }
+        
+        if (dataFine.isBefore(dataInizio)){
+            throw new DatiPrenotazioneNonValidiException("La data di termine precede la data di inizio");
+        }
+        
         this.id = id;
         this.dataInizio = dataInizio;
         this.dataFine = dataFine;
