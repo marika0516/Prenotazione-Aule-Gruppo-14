@@ -39,6 +39,15 @@ public class Prenotazione implements Comparable<Prenotazione> {
      * @param ricorrenza serie di appartenenza, oppure null
      */
     public Prenotazione(String id, Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDateTime inizio, LocalDateTime fine, Ricorrenza ricorrenza) throws DatiPrenotazioneNonValidiException {
+        
+   if (id == null || aula == null || docente == null || tipo == null || denominazione == null || denominazione.trim().isEmpty()|| inizio == null || fine == null) {
+            throw new DatiPrenotazioneNonValidiException("Dati della prenotazione mancanti");
+    }
+   
+    if (!fine.isAfter(inizio)) {
+    throw new DatiPrenotazioneNonValidiException("La fine deve essere successiva all'inizio");
+    }
+    
         this.id = id;
         this.aula = aula;
         this.docente = docente;
@@ -94,7 +103,7 @@ public class Prenotazione implements Comparable<Prenotazione> {
      * @return true se ricorrenza non è null
      */
     public boolean isRicorrente() {
-        return false; 
+        return ricorrenza != null; 
     }
 
     /**
@@ -104,8 +113,7 @@ public class Prenotazione implements Comparable<Prenotazione> {
      * @return true se gli intervalli si sovrappongono
      */
     public boolean siSovrapponeA(Prenotazione altra) {
-        
-        return false; 
+        return inizio.isBefore(altra.fine) && altra.inizio.isBefore(fine); 
     }
 
     /**
@@ -115,8 +123,7 @@ public class Prenotazione implements Comparable<Prenotazione> {
      */
     @Override
     public int compareTo(Prenotazione altra) {
-        
-        return 0; 
+        return inizio.compareTo(altra.inizio);
     }
 
     /**
@@ -126,8 +133,10 @@ public class Prenotazione implements Comparable<Prenotazione> {
      */
     @Override
     public boolean equals(Object o) {
-        
-        return false; 
+        if (this == o) 
+            return true;
+    if (!(o instanceof Prenotazione)) return false;
+    return id.equals(((Prenotazione) o).id); 
     }
 
     /**
@@ -136,8 +145,7 @@ public class Prenotazione implements Comparable<Prenotazione> {
      */
     @Override
     public int hashCode() {
-        
-        return 0; 
+        return id.hashCode();
     }
 
     /**
@@ -146,7 +154,6 @@ public class Prenotazione implements Comparable<Prenotazione> {
      */
     @Override
     public String toString() {
-        
-        return id; 
+        return denominazione + " - " + tipo + " - " + inizio + " / " + fine; 
     }
 }
