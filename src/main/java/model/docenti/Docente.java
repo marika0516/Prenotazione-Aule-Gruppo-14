@@ -5,6 +5,7 @@
  */
 package model.docenti;
 
+import java.util.Objects;
 /**
  * @brief Rappresenta un docente, identificato in modo univoco dall'email (FI3.x).
  * @author mcava
@@ -26,9 +27,12 @@ public class Docente implements Comparable<Docente> {
      * @throws DatiDocenteNonValidiException se un campo e' vuoto o l'email non e' valida (FI3.2)
      */
     public Docente(String email, String nome, String cognome) throws DatiDocenteNonValidiException{
-        this.email = email;
-        this.nome = nome;
-        this.cognome = cognome;
+        if (email == null || email.trim().isEmpty() || nome == null || nome.trim().isEmpty() || cognome == null || cognome.trim().isEmpty()) {
+        throw new DatiDocenteNonValidiException("Email, nome e cognome sono obbligatori");
+        }
+        this.email = email.trim();
+        this.nome = nome.trim();
+        this.cognome = cognome.trim();
     }
     
     /** @return l'email del docente */
@@ -53,7 +57,10 @@ public class Docente implements Comparable<Docente> {
      * @throws DatiDocenteNonValidiException se il valore e' vuoto o non valido.
      */
     void setEmail(String email) throws DatiDocenteNonValidiException{
-        this.email = email;
+        if (email == null || email.trim().isEmpty()) {
+            throw new DatiDocenteNonValidiException("L'e-mail è obbligatoria");
+        }
+        this.email = email.trim();
     }
 
     /**
@@ -62,7 +69,10 @@ public class Docente implements Comparable<Docente> {
      * @throws DatiDocenteNonValidiException se il valore e' vuoto.
      */
     public void setNome(String nome) throws DatiDocenteNonValidiException{
-        this.nome = nome;
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new DatiDocenteNonValidiException("Il nome è obbligatorio");
+        }
+        this.nome = nome.trim();
     }
 
     /**
@@ -71,7 +81,10 @@ public class Docente implements Comparable<Docente> {
      * @throws DatiDocenteNonValidiException se il valore e' vuoto.
      */
     public void setCognome(String cognome) throws DatiDocenteNonValidiException{
-        this.cognome = cognome;
+        if (cognome == null || cognome.trim().isEmpty()) {
+            throw new DatiDocenteNonValidiException("Il cognome è obbligatorio");
+        }
+        this.cognome = cognome.trim();
     }
 
     /**
@@ -81,7 +94,13 @@ public class Docente implements Comparable<Docente> {
      */
     @Override
     public boolean equals(Object o) {
-        return false; 
+        if ( this == o){
+            return true;
+        }
+        if (!(o instanceof Docente)){
+            return false;
+        } 
+        return email.equals(((Docente) o).email);
     }
 
     /**
@@ -90,7 +109,7 @@ public class Docente implements Comparable<Docente> {
      */
     @Override
     public int hashCode() {
-        return 0;
+        return Objects.hash(email);
     }
 
     /**
@@ -99,7 +118,7 @@ public class Docente implements Comparable<Docente> {
      */
     @Override
     public String toString() {
-        return nome;
+        return cognome + " " + nome + " (" + email + ")";
     }
 
     /**
@@ -109,6 +128,8 @@ public class Docente implements Comparable<Docente> {
      */
     @Override
     public int compareTo(Docente altro) {
-        return 0; 
+        int c = cognome.compareToIgnoreCase(altro.cognome);
+        return c != 0 ? c : nome.compareToIgnoreCase(altro.nome);
     }
+    
 }
