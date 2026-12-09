@@ -24,10 +24,13 @@ public class Docente implements Comparable<Docente> {
      * @param nome nome del docente, non vuoto
      * @param cognome cognome del docente, non vuoto
      */
-    public Docente(String email, String nome, String cognome) {
-        this.email = email;
-        this.nome = nome;
-        this.cognome = cognome;
+    public Docente(String email, String nome, String cognome) throws DatiDocenteNonValidiException{
+        if(email == null || email.trim().isEmpty() || nome == null || nome.trim().isEmpty() || cognome == null || cognome.trim().isEmpty()){
+            throw new DatiDocenteNonValidiException("Email, nome e cognome sono obbligatori");
+        }
+        this.email = email.trim();
+        this.nome = nome.trim();
+        this.cognome = cognome.trim();
     }
     
     /** @return l'email del docente */
@@ -77,7 +80,12 @@ public class Docente implements Comparable<Docente> {
      */
     @Override
     public boolean equals(Object o) {
-        return false; 
+        if ( this == o){
+            return true;
+        }
+        if (!(o instanceof Docente)){
+            return false;
+        } 
     }
 
     /**
@@ -86,7 +94,7 @@ public class Docente implements Comparable<Docente> {
      */
     @Override
     public int hashCode() {
-        return 0;
+        return Objects.hash(email);
     }
 
     /**
@@ -95,7 +103,7 @@ public class Docente implements Comparable<Docente> {
      */
     @Override
     public String toString() {
-        return nome;
+        return cognome + " " + nome + " (" + email + ")";;
     }
 
     /**
@@ -105,6 +113,8 @@ public class Docente implements Comparable<Docente> {
      */
     @Override
     public int compareTo(Docente altro) {
-        return 0; 
+        int c = cognome.compareToIgnoreCase(altro.cognome);
+        return c != 0 ? c : nome.compareToIgnoreCase(altro.nome);
     }
+    
 }
