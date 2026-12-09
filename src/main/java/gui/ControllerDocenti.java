@@ -14,9 +14,11 @@ import it.gruppo14.ContestoApplicazione;
  * dominio: unicita' dell'e-mail, validita' dei dati e blocco della
  * cancellazione con prenotazioni restano nel GestoreDocenti.
  *
- * Gestione degli errori segnalati dal gestore:
- * - IllegalArgumentException (dati non validi): Notificatore.datiNonValidi
- * - IllegalStateException (e-mail gia' usata FI3.3, docente con prenotazioni FI3.9): Notificatore.errore
+ *   Gestione degli errori segnalati dal model:
+ * - DatiDocenteNonValidiException (FI3.2): Notificatore.datiNonValidi
+ * - EmailDuplicataException (FI3.3, FI3.5): Notificatore.errore
+ * - DocenteNonTrovatoException: Notificatore.errore
+ * - DocenteConPrenotazioniException (FI3.9): Notificatore.errore
  * - ArchivioException (salvataggio fallito): Notificatore.errore, e
  *   l'operazione non viene dichiarata completata
  */
