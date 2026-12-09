@@ -23,8 +23,9 @@ public class Docente implements Comparable<Docente> {
      * @param email email del docente, in formato valido (FI3.2)
      * @param nome nome del docente, non vuoto
      * @param cognome cognome del docente, non vuoto
+     * @throws DatiDocenteNonValidiException se un campo e' vuoto o l'email non e' valida (FI3.2)
      */
-    public Docente(String email, String nome, String cognome) {
+    public Docente(String email, String nome, String cognome) throws DatiDocenteNonValidiException{
         this.email = email;
         this.nome = nome;
         this.cognome = cognome;
@@ -49,24 +50,27 @@ public class Docente implements Comparable<Docente> {
      * @brief Modifica l'email. Visibilità di package: la usa solo
      *        GestoreDocenti dopo aver controllato l'unicità (FI3.5).
      * @param email nuova email
+     * @throws DatiDocenteNonValidiException se il valore e' vuoto o non valido.
      */
-    void setEmail(String email) {
+    void setEmail(String email) throws DatiDocenteNonValidiException{
         this.email = email;
     }
 
     /**
      * @brief Modifica il nome (FI3.6).
      * @param nome nuovo nome, non vuoto
+     * @throws DatiDocenteNonValidiException se il valore e' vuoto.
      */
-    public void setNome(String nome) {
+    public void setNome(String nome) throws DatiDocenteNonValidiException{
         this.nome = nome;
     }
 
     /**
      * @brief Modifica il cognome (FI3.7).
      * @param cognome nuovo cognome, non vuoto
+     * @throws DatiDocenteNonValidiException se il valore e' vuoto.
      */
-    public void setCognome(String cognome) {
+    public void setCognome(String cognome) throws DatiDocenteNonValidiException{
         this.cognome = cognome;
     }
 
