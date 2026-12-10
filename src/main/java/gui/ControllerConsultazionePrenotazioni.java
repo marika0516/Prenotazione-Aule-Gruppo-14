@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package gui;
 
 import it.gruppo14.ContestoApplicazione;
@@ -36,25 +31,23 @@ public class ControllerConsultazionePrenotazioni {
     private final ContestoApplicazione contesto;
     /** @brief Per i messaggi all'utente. */
     private final Notificatore notificatore;
-    
+
     /**
      * @brief Crea il controller.
      * @param vista        il pannello delle prenotazioni
      * @param contesto     gestori e archivio
      * @param notificatore per i messaggi all'utente
      */
-    
-    public ControllerConsultazionePrenotazioni(PannelloPrenotazioni vista, ContestoApplicazione contesto, Notificatore notificatore){
+    public ControllerConsultazionePrenotazioni(PannelloPrenotazioni vista, ContestoApplicazione contesto, Notificatore notificatore) {
         this.vista = vista;
         this.contesto = contesto;
         this.notificatore = notificatore;
     }
-    
+
     /**
      * @brief Collega i pulsanti della vista ai metodi del controller e mostra l'elenco iniziale.
      */
-    
-     public void inizializza() {
+    public void inizializza() {
         vista.aggiungiAscoltatoreFiltra(this::applicaFiltri);
         vista.aggiungiAscoltatoreRimuoviFiltri(this::rimuoviFiltri);
         vista.aggiungiAscoltatoreMostraSerie(this::mostraSerie);
@@ -63,56 +56,53 @@ public class ControllerConsultazionePrenotazioni {
         vista.aggiungiAscoltatoreSelezione(this::mostraDettagli);
         aggiornaElenco();
     }
+
     /**
      * @brief Ricarica la tabella e le scelte dei filtri con i dati attuali (IU5.2, IU5.3).
      *
      * Va richiamato quando si apre la scheda. Usa
      * GestorePrenotazioni.elencoOrdinato() per la tabella, e
      * GestoreAule.elenco() e GestoreDocenti.elenco() per i menu dei filtri.
+     * I filtri scelti restano applicati anche dopo una cancellazione.
      */
-    
-     public void aggiornaElenco() {
+    public void aggiornaElenco() {
         vista.impostaScelteFiltri(contesto.getGestoreAule().elenco(), contesto.getGestoreDocenti().elenco());
-        vista.mostraPrenotazioni(contesto.getGestorePrenotazioni().elencoOrdinato());
+        applicaFiltri();
     }
-    
+
     /**
      * @brief Mostra i dettagli della prenotazione selezionata nella tabella (IU5.4).
      */
-    
-        void mostraDettagli() {
+    void mostraDettagli() {
         vista.getPrenotazioneSelezionata().ifPresent(vista::mostraDettagli);
     }
 
-    
     /**
      * @brief Mostra solo le prenotazioni dell'aula e/o del docente scelti nei filtri (IU6.1-IU6.3).
      *
      * Usa GestorePrenotazioni.filtra(aula, docente); un filtro non usato
      * viene passato come null, cosi' i due filtri si possono combinare.
      */
-    
     void applicaFiltri() {
-        Aula aula = vista.getFiltroAula().orElse(null);          // null = filtro non usato
+        Aula aula = vista.getFiltroAula().orElse(null);
         Docente docente = vista.getFiltroDocente().orElse(null);
         vista.mostraPrenotazioni(contesto.getGestorePrenotazioni().filtra(aula, docente));
     }
-    
+
     /**
      * @brief Riporta i filtri su "tutti" e mostra di nuovo l'elenco completo (IU6.4).
      */
-    
-     void rimuoviFiltri() {
+    void rimuoviFiltri() {
         vista.azzeraFiltri();
         vista.mostraPrenotazioni(contesto.getGestorePrenotazioni().elencoOrdinato());
     }
+
     /**
      * @brief Mostra tutte le occorrenze della serie a cui appartiene la prenotazione selezionata (IU5.5).
      *
      * Usa GestorePrenotazioni.getSerie(idSerie), con l'id preso da
      * Prenotazione.getRicorrenza().getIdSerie().
      */
-    
     void mostraSerie() {
         Prenotazione p = selezionata();
         if (p == null) {
@@ -124,6 +114,7 @@ public class ControllerConsultazionePrenotazioni {
         }
         vista.mostraPrenotazioni(contesto.getGestorePrenotazioni().getSerie(p.getRicorrenza().getIdSerie()));
     }
+
     /**
      * @brief Chiede conferma e cancella la prenotazione selezionata, poi salva (IU7.2, FI10.4).
      *
@@ -131,8 +122,6 @@ public class ControllerConsultazionePrenotazioni {
      * Se la prenotazione fa parte di una serie, viene cancellata solo
      * quell'occorrenza.
      */
-    
-    
     void cancella() {
         Prenotazione p = selezionata();
         if (p == null) {
@@ -151,7 +140,7 @@ public class ControllerConsultazionePrenotazioni {
             notificatore.errore(e.getMessage());
         }
     }
-    
+
     /**
      * @brief Chiede conferma e cancella le occorrenze future della serie selezionata, poi salva (IU7.3, FI10.4).
      *
@@ -160,8 +149,7 @@ public class ControllerConsultazionePrenotazioni {
      * GestorePrenotazioni.cancellaFutureSerie(idSerie, adesso). Le
      * occorrenze gia' passate restano in archivio.
      */
-    
-   void cancellaFuturaSerie() {
+    void cancellaFuturaSerie() {
         Prenotazione p = selezionata();
         if (p == null) {
             return;
@@ -190,8 +178,11 @@ public class ControllerConsultazionePrenotazioni {
             notificatore.errore(e.getMessage());
         }
     }
-   
-     /** @brief Restituisce la prenotazione selezionata, oppure avvisa l'utente e restituisce null. */
+
+    /**
+     * @brief Restituisce la prenotazione selezionata, oppure avvisa l'utente e restituisce null.
+     * @return la prenotazione selezionata, o null se nessuna riga e' selezionata
+     */
     private Prenotazione selezionata() {
         if (!vista.getPrenotazioneSelezionata().isPresent()) {
             notificatore.datiNonValidi("Seleziona prima una prenotazione dalla tabella");
@@ -200,4 +191,3 @@ public class ControllerConsultazionePrenotazioni {
         return vista.getPrenotazioneSelezionata().get();
     }
 }
-
