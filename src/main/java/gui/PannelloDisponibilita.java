@@ -54,7 +54,7 @@ public class PannelloDisponibilita {
     /**
      * @brief Mostra il messaggio "nessuna aula disponibile" (IU3.5).
      */
-    public void mostraNessunaAulaDisponibile() {
+    public void mostraNessunRisultato() {
         elencoAule.getItems().clear();
         messaggio.setText("Nessuna aula disponibile nell'intervallo indicato");
     }
