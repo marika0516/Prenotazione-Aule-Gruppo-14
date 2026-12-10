@@ -1,15 +1,12 @@
 package gui;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
 import java.util.List;
-import javax.swing.DefaultListModel;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextField;
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextField;
 import model.aule.Aula;
 
 /**
@@ -19,46 +16,22 @@ import model.aule.Aula;
  * Contenuto: campo data (IU3.2), ora di inizio e di fine (IU3.3),
  * pulsanti Cerca e Annulla, elenco delle aule libere (IU3.4) con
  * messaggio quando non ce ne sono (IU3.5).
+ * I componenti sono definiti in PannelloDisponibilita.fxml.
  */
-public class PannelloDisponibilita extends JPanel {
+public class PannelloDisponibilita {
 
     /** @brief Campo della data (aaaa-mm-gg). */
-    private final JTextField campoData = new JTextField(10);
+    @FXML private TextField campoData;
     /** @brief Campo dell'ora di inizio (hh:mm). */
-    private final JTextField campoOraInizio = new JTextField(5);
+    @FXML private TextField campoOraInizio;
     /** @brief Campo dell'ora di fine (hh:mm). */
-    private final JTextField campoOraFine = new JTextField(5);
-    /** @brief Pulsante che avvia la ricerca. */
-    private final JButton pulsanteCerca = new JButton("Cerca");
-    /** @brief Pulsante che svuota la ricerca. */
-    private final JButton pulsanteAnnulla = new JButton("Annulla");
-    /** @brief Contenuto dell'elenco dei risultati. */
-    private final DefaultListModel<String> modelloRisultati = new DefaultListModel<>();
+    @FXML private TextField campoOraFine;
+    /** @brief Pulsanti Cerca e Annulla. */
+    @FXML private Button pulsanteCerca, pulsanteAnnulla;
     /** @brief Elenco delle aule libere. */
-    private final JList<String> listaRisultati = new JList<>(modelloRisultati);
-    /** @brief Messaggio mostrato sotto l'elenco. */
-    private final JLabel etichettaMessaggio = new JLabel(" ");
-
-    /**
-     * @brief Crea il pannello e dispone i componenti.
-     */
-    public PannelloDisponibilita() {
-        super(new BorderLayout(5, 5));
-
-        JPanel criteri = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        criteri.add(new JLabel("Data (aaaa-mm-gg):"));
-        criteri.add(campoData);
-        criteri.add(new JLabel("Dalle (hh:mm):"));
-        criteri.add(campoOraInizio);
-        criteri.add(new JLabel("Alle (hh:mm):"));
-        criteri.add(campoOraFine);
-        criteri.add(pulsanteCerca);
-        criteri.add(pulsanteAnnulla);
-
-        add(criteri, BorderLayout.NORTH);
-        add(new JScrollPane(listaRisultati), BorderLayout.CENTER);
-        add(etichettaMessaggio, BorderLayout.SOUTH);
-    }
+    @FXML private ListView<Aula> elencoAule;
+    /** @brief Messaggio "nessuna aula disponibile". */
+    @FXML private Label messaggio;
 
     /** @brief Testo della data, nel formato aaaa-mm-gg. @return la data digitata */
     public String getData() { return campoData.getText(); }
@@ -74,37 +47,32 @@ public class PannelloDisponibilita extends JPanel {
      * @param aule le aule libere
      */
     public void mostraAuleDisponibili(List<Aula> aule) {
-        modelloRisultati.clear();
-        for (Aula a : aule) {
-            modelloRisultati.addElement(a.getCodice() + " - " + a.getNome()
-                    + " (edificio " + a.getEdificio() + ", piano " + a.getPiano()
-                    + ", " + a.getCapienza() + " posti)");
-        }
-        etichettaMessaggio.setText(aule.size() + " aule disponibili");
+        messaggio.setText("");
+        elencoAule.setItems(FXCollections.observableArrayList(aule));
     }
 
     /**
      * @brief Mostra il messaggio "nessuna aula disponibile" (IU3.5).
      */
     public void mostraNessunRisultato() {
-        modelloRisultati.clear();
-        etichettaMessaggio.setText("Nessuna aula disponibile nella fascia oraria indicata");
+        elencoAule.getItems().clear();
+        messaggio.setText("Nessuna aula disponibile nell'intervallo indicato");
     }
 
     /**
-     * @brief Svuota i campi e l'elenco dei risultati (UC-FI5-7).
+     * @brief Svuota campi, elenco e messaggio.
      */
     public void svuota() {
-        campoData.setText("");
-        campoOraInizio.setText("");
-        campoOraFine.setText("");
-        modelloRisultati.clear();
-        etichettaMessaggio.setText(" ");
+        campoData.clear();
+        campoOraInizio.clear();
+        campoOraFine.clear();
+        elencoAule.getItems().clear();
+        messaggio.setText("");
     }
 
     /** @brief Collega il pulsante Cerca. @param a azione da eseguire */
-    public void aggiungiAscoltatoreCerca(Runnable a) { pulsanteCerca.addActionListener(e -> a.run()); }
+    public void aggiungiAscoltatoreCerca(Runnable a) { pulsanteCerca.setOnAction(e -> a.run()); }
 
     /** @brief Collega il pulsante Annulla. @param a azione da eseguire */
-    public void aggiungiAscoltatoreAnnulla(Runnable a) { pulsanteAnnulla.addActionListener(e -> a.run()); }
+    public void aggiungiAscoltatoreAnnulla(Runnable a) { pulsanteAnnulla.setOnAction(e -> a.run()); }
 }
