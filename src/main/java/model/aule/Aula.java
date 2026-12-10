@@ -16,11 +16,11 @@ import java.util.Objects;
  * @author chric
  */
 public class Aula {
-    private final String codice;   ///< Codice univoco dell'aula, non modificabile
-    private String nome;     ///< Nome dell'aula
-    private String edificio; ///< Edificio in cui si trova l'aula
-    private int piano;       ///< Piano dell'edificio
-    private int capienza;    ///< Numero massimo di posti, intero positivo
+    private final String codice;   
+    private String nome;     
+    private String edificio; 
+    private int piano;       
+    private int capienza;    
 
     /**
      * @brief Crea una nuova aula.

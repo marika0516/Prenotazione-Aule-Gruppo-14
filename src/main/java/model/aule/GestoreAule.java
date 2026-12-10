@@ -59,7 +59,7 @@ public class GestoreAule {
         if (aula == null) {
             throw new AulaNonTrovataException("Nessuna aula con codice " + codice);
         }
-        new Aula(codice, nome, edificio, piano, capienza); // lancia DatiAulaNonValidiException se i dati non vanno bene
+        new Aula(codice, nome, edificio, piano, capienza); 
         aula.setNome(nome);
         aula.setEdificio(edificio);
         aula.setPiano(piano);
