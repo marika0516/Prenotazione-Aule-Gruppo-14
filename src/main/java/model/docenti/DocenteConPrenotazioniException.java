@@ -5,7 +5,8 @@ package model.docenti;
  */
 public class DocenteConPrenotazioniException extends Exception {
 
-    /** @brief Crea l'eccezione con un messaggio descrittivo. @param messaggio dettaglio dell'errore */
+    /** @brief Crea l'eccezione con un messaggio descrittivo. 
+     * @param messaggio dettaglio dell'errore */
     public DocenteConPrenotazioniException(String messaggio) {
         super(messaggio);
     }
