@@ -104,6 +104,7 @@ public class ControllerDocenti {
         String vecchia = vista.getDocenteSelezionato().get().getEmail();
         String nuova = vista.getEmail() == null ? "" : vista.getEmail().trim();
         try {
+            new Docente(nuova, vista.getNome(), vista.getCognome());
             if (!nuova.equals(vecchia)) {
                 contesto.getGestoreDocenti().modificaEmail(vecchia, nuova);
             }

@@ -65,7 +65,7 @@ public class PannelloDocenti {
      * @return il docente selezionato, o vuoto se nessuna riga e' selezionata
      */
     public Optional<Docente> getDocenteSelezionato() {
-        throw new UnsupportedOperationException("Da implementare");
+        return Optional.ofNullable(tabella.getSelectionModel().getSelectedItem());
     }
 
     /**
