@@ -1,12 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
 
-<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="gui.PannelloDisponibilita" spacing="10">
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="gui.PannelloDisponibilita">
     <padding>
         <Insets top="15" right="15" bottom="15" left="15"/>
     </padding>
-    <Label text="Scheda da completare"/>
-</VBox>
+
+    <!-- Data (IU3.2), orari (IU3.3), Cerca e Annulla -->
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Data (aaaa-mm-gg)"/>
+            <TextField fx:id="campoData" prefColumnCount="10"/>
+            <Label text="Dalle (hh:mm)"/>
+            <TextField fx:id="campoOraInizio" prefColumnCount="5"/>
+            <Label text="Alle (hh:mm)"/>
+            <TextField fx:id="campoOraFine" prefColumnCount="5"/>
+            <Button fx:id="pulsanteCerca" text="Cerca"/>
+            <Button fx:id="pulsanteAnnulla" text="Annulla"/>
+        </HBox>
+    </top>
+
+    <!-- Aule libere (IU3.4) -->
+    <center>
+        <ListView fx:id="elencoAule">
+            <BorderPane.margin>
+                <Insets top="15"/>
+            </BorderPane.margin>
+        </ListView>
+    </center>
+
+    <!-- Nessuna aula disponibile (IU3.5) -->
+    <bottom>
+        <Label fx:id="messaggio">
+            <BorderPane.margin>
+                <Insets top="10"/>
+            </BorderPane.margin>
+        </Label>
+    </bottom>
+</BorderPane>
