@@ -91,7 +91,7 @@ public class ControllerAule {
     /**
      * @brief Cerca le aule combinando i criteri compilati (FI2.2-FI2.6).
      *
-     * Usa GestoreAule.cerca(codice, nome, capienzaMin); i criteri non
+     * Usa GestoreAule.cerca(nome, codice, capienzaMin); i criteri non
      * compilati vengono passati come null. Una capienza non numerica e'
      * segnalata come dato non valido.
      */

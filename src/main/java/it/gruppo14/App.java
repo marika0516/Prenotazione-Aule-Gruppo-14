@@ -1,9 +1,16 @@
 package it.gruppo14;
 
 import gui.FinestraPrincipale;
+import gui.NotificatoreFX;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.stage.Stage;
+import persistenza.ArchivioException;
 import persistenza.ArchivioFile;
+
 /**
  * @brief Punto di avvio dell'applicazione di prenotazione delle aule.
  *
@@ -12,25 +19,37 @@ import persistenza.ArchivioFile;
  * letto (ArchivioException), mostra un messaggio di errore e non avvia
  * l'applicazione, per non sovrascrivere i dati esistenti (NF2.3).
  */
-public class App {
+public class App extends Application {
+
     /** @brief Cartella in cui vengono salvati aule.csv, docenti.csv e prenotazioni.csv. */
-    public static final Path
-            CARTELLA_DATI = Paths.get("dati");
+    public static final Path CARTELLA_DATI = Paths.get("dati");
+
     /**
-     * @brief Costruttore privato: classe di solo avvio, non istanziabile.
+     * @brief Carica i dati e apre la finestra principale.
+     *
+     * Viene chiamato da JavaFX, nel thread della GUI, dopo launch().
+     *
+     * @param stage la finestra creata da JavaFX
      */
-    private App(){
-        
+    @Override
+    public void start(Stage stage) {
+        try {
+            ContestoApplicazione contesto = ContestoApplicazione.avvia(new ArchivioFile(CARTELLA_DATI));
+            new FinestraPrincipale(stage, contesto).mostra();
+        } catch (ArchivioException e) {
+            new NotificatoreFX(null).errore("Impossibile leggere l'archivio.\n" + e.getMessage());
+            Platform.exit();
+        } catch (IOException e) {
+            new NotificatoreFX(null).errore("Impossibile caricare l'interfaccia.\n" + e.getMessage());
+            Platform.exit();
+        }
     }
-        /**
-     * @brief Avvia l'applicazione.
-     *
-     * La finestra viene creata nel thread della GUI con
-     * SwingUtilities.invokeLater.
-     *
+
+    /**
+     * @brief Avvia l'applicazione JavaFX.
      * @param args argomenti da riga di comando, non usati
      */
-        public static void main(String[] args){
-            throw new UnsupportedOperationException("Da implementare");
-        }
+    public static void main(String[] args) {
+        launch(args);
+    }
 }
