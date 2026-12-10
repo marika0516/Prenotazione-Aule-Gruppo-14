@@ -1,15 +1,17 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package gui;
 
 import it.gruppo14.ContestoApplicazione;
-/**
- *
- * @author mcava
- */
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import model.aule.Aula;
+import model.docenti.Docente;
+import model.prenotazioni.Conflitto;
+import model.prenotazioni.ConflittoPrenotazioneException;
+import model.prenotazioni.DatiPrenotazioneNonValidiException;
+import persistenza.ArchivioException;
 
 /**
  * @brief Collega PannelloNuovaPrenotazione e PannelloDisponibilita al GestorePrenotazioni (BF5, BF6, BF7).
@@ -29,9 +31,11 @@ import it.gruppo14.ContestoApplicazione;
  *   le prenotazioni in conflitto ottenute con getConflitti()
  * - ArchivioException (salvataggio fallito): Notificatore.errore, e
  *   l'operazione non viene dichiarata completata
+ *
+ * @author mcava
  */
 public class ControllerInserimentoPrenotazione {
-    
+
     /** @brief La scheda di inserimento di una prenotazione. */
     private final PannelloNuovaPrenotazione vistaInserimento;
     /** @brief Per i messaggi all'utente. */
@@ -40,28 +44,34 @@ public class ControllerInserimentoPrenotazione {
     private final ContestoApplicazione contesto;
     /** @brief La scheda di ricerca delle aule disponibili. */
     private final PannelloDisponibilita vistaDisponibilita;
-    
-     /**
+
+    /**
      * @brief Crea il controller.
      * @param vistaInserimento   il pannello di inserimento della prenotazione
      * @param vistaDisponibilita il pannello di ricerca delle aule disponibili
      * @param contesto           gestori e archivio
      * @param notificatore       per i messaggi all'utente
      */
-    public ControllerInserimentoPrenotazione(PannelloNuovaPrenotazione vistaInserimento, PannelloDisponibilita vistaDisponibilita, ContestoApplicazione contesto, Notificatore notificatore){
+    public ControllerInserimentoPrenotazione(PannelloNuovaPrenotazione vistaInserimento, PannelloDisponibilita vistaDisponibilita, ContestoApplicazione contesto, Notificatore notificatore) {
         this.vistaInserimento = vistaInserimento;
         this.vistaDisponibilita = vistaDisponibilita;
         this.contesto = contesto;
         this.notificatore = notificatore;
     }
-    
+
     /**
      * @brief Collega i pulsanti delle due viste ai metodi del controller e carica aule e docenti nei menu.
      */
-    public void inizializza(){
-        throw new UnsupportedOperationException("da implementare");
+    public void inizializza() {
+        vistaDisponibilita.aggiungiAscoltatoreCerca(this::cercaDisponibili);
+        vistaDisponibilita.aggiungiAscoltatoreAnnulla(this::annullaRicerca);
+        vistaInserimento.aggiungiAscoltatoreConferma(this::conferma);
+        vistaInserimento.aggiungiAscoltatoreAnnulla(this::annullaInserimento);
+        vistaInserimento.aggiungiAscoltatoreRicorrente(this::cambiaRicorrente);
+        aggiornaScelte();
+        cambiaRicorrente();
     }
-    
+
     /**
      * @brief Aggiorna i menu a tendina di aula e docente con i dati attuali.
      *
@@ -69,27 +79,45 @@ public class ControllerInserimentoPrenotazione {
      * docenti potrebbero essere stati inseriti o cancellati. Usa
      * GestoreAule.elenco() e GestoreDocenti.elenco().
      */
-    public void aggiornaScelte(){
-        throw new UnsupportedOperationException("da implementare");
+    public void aggiornaScelte() {
+        vistaInserimento.impostaScelte(contesto.getGestoreAule().elenco(),
+                                       contesto.getGestoreDocenti().elenco());
     }
-    
+
     /**
      * @brief Cerca le aule libere nella data e nella fascia oraria indicate (FI5.1-FI5.7, UC-FI5).
      *
      * Usa GestorePrenotazioni.auleDisponibili(inizio, fine, aule). Se non ci
      * sono aule libere chiama PannelloDisponibilita.mostraNessunRisultato() (IU3.5).
      */
-    void cercaDisponibili(){
-        throw new UnsupportedOperationException("da implementare");
+    void cercaDisponibili() {
+        try {
+            LocalDate data = LocalDate.parse(vistaDisponibilita.getData().trim());
+            LocalDateTime inizio = data.atTime(LocalTime.parse(vistaDisponibilita.getOraInizio().trim()));
+            LocalDateTime fine = data.atTime(LocalTime.parse(vistaDisponibilita.getOraFine().trim()));
+            if (!fine.isAfter(inizio)) {
+                notificatore.datiNonValidi("L'ora di fine deve essere successiva all'ora di inizio");
+                return;
+            }
+            List<Aula> libere = contesto.getGestorePrenotazioni()
+                    .auleDisponibili(inizio, fine, contesto.getGestoreAule().elenco());
+            if (libere.isEmpty()) {
+                vistaDisponibilita.mostraNessunRisultato();
+            } else {
+                vistaDisponibilita.mostraAuleDisponibili(libere);
+            }
+        } catch (DateTimeParseException e) {
+            notificatore.datiNonValidi("Data (aaaa-mm-gg) o ora (hh:mm) in formato non valido");
+        }
     }
-    
+
     /**
      * @brief Svuota la ricerca delle aule disponibili (UC-FI5-7).
      */
-    void annullaRicerca(){
-        throw new UnsupportedOperationException("da modificare");
+    void annullaRicerca() {
+        vistaDisponibilita.svuota();
     }
-    
+
     /**
      * @brief Inserisce la prenotazione con i dati del modulo e salva.
      *
@@ -99,25 +127,74 @@ public class ControllerInserimentoPrenotazione {
      * dataTermine la data di fine della ricorrenza. Una serie viene inserita
      * solo se nessuna occorrenza si sovrappone ad altre prenotazioni.
      */
-    void conferma(){
-        throw new UnsupportedOperationException("da implementare");
+    void conferma() {
+        Aula aula = vistaInserimento.getAula().orElse(null);
+        Docente docente = vistaInserimento.getDocente().orElse(null);
+        if (aula == null || docente == null) {
+            notificatore.datiNonValidi("Scegli un'aula e un docente");
+            return;
+        }
+        try {
+            LocalDateTime inizio = LocalDate.parse(vistaInserimento.getDataInizio().trim())
+                    .atTime(LocalTime.parse(vistaInserimento.getOraInizio().trim()));
+            LocalDateTime fine = LocalDate.parse(vistaInserimento.getDataFine().trim())
+                    .atTime(LocalTime.parse(vistaInserimento.getOraFine().trim()));
+
+            if (vistaInserimento.isRicorrente()) {
+                LocalDate dataTermine = LocalDate.parse(vistaInserimento.getFineRicorrenza().trim());
+                int quante = contesto.getGestorePrenotazioni().inserisciRicorrente(aula, docente,
+                        vistaInserimento.getTipo(), vistaInserimento.getDenominazione(),
+                        inizio, fine, dataTermine).size();
+                contesto.salva();
+                notificatore.conferma("Serie inserita: " + quante + " prenotazioni");
+            } else {
+                contesto.getGestorePrenotazioni().inserisciSingola(aula, docente,
+                        vistaInserimento.getTipo(), vistaInserimento.getDenominazione(),
+                        inizio, fine);
+                contesto.salva();
+                notificatore.conferma("Prenotazione inserita");
+            }
+            vistaInserimento.svuota();
+            cambiaRicorrente();
+        } catch (DateTimeParseException e) {
+            notificatore.datiNonValidi("Date (aaaa-mm-gg) o orari (hh:mm) in formato non valido");
+        } catch (DatiPrenotazioneNonValidiException e) {
+            notificatore.datiNonValidi(e.getMessage());
+        } catch (ConflittoPrenotazioneException e) {
+            notificatore.sovrapposizione(descriviConflitti(e.getConflitti()));
+        } catch (ArchivioException e) {
+            notificatore.errore(e.getMessage());
+        }
     }
-    
-      /**
+
+    /**
      * @brief Svuota il modulo senza inserire nulla (UC-FI6-19, UC-FI7-12).
      */
-    void annullaInserimento(){
-        throw new UnsupportedOperationException("da implementare");
+    void annullaInserimento() {
+        vistaInserimento.svuota();
+        cambiaRicorrente();
     }
-    
-     /**
+
+    /**
      * @brief Abilita o disabilita i campi della ricorrenza secondo la casella "ricorrente" (IU4.8-IU4.10).
      */
-    void cambiaRicorrente(){
-        throw new UnsupportedOperationException("da implementare");
+    void cambiaRicorrente() {
+        vistaInserimento.abilitaCampiRicorrenza(vistaInserimento.isRicorrente());
     }
-    
-    
-    
-    
+
+    /**
+     * @brief Costruisce il messaggio che elenca le prenotazioni in conflitto.
+     * @param conflitti conflitti restituiti da ConflittoPrenotazioneException
+     * @return testo da mostrare all'utente
+     */
+    private String descriviConflitti(List<Conflitto> conflitti) {
+        StringBuilder sb = new StringBuilder("La prenotazione si sovrappone a:\n");
+        for (Conflitto c : conflitti) {
+            sb.append("- ").append(c.getPrenotazioneEsistente().getDenominazione())
+              .append(" il ").append(c.getPrenotazioneEsistente().getInizio().toLocalDate())
+              .append(" (stessa ").append(c.getTipo() == model.prenotazioni.TipoConflitto.AULA ? "aula" : "docente")
+              .append(")\n");
+        }
+        return sb.toString();
+    }
 }
