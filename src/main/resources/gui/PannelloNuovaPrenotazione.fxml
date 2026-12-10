@@ -1,12 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="gui.PannelloNuovaPrenotazione" spacing="10">
+<VBox spacing="20" xmlns:fx="http://javafx.com/fxml" fx:controller="gui.PannelloNuovaPrenotazione">
     <padding>
-        <Insets top="15" right="15" bottom="15" left="15"/>
+        <Insets top="20" right="20" bottom="20" left="20"/>
     </padding>
-    <Label text="Scheda da completare"/>
+
+    <GridPane hgap="10" vgap="12">
+        <!-- Aula, docente e attivita' (IU4.2 - IU4.5) -->
+        <Label text="Aula" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="sceltaAula" promptText="Scegli un'aula" prefWidth="420" GridPane.rowIndex="0" GridPane.columnIndex="1" GridPane.columnSpan="3"/>
+        <Label text="Docente" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="sceltaDocente" promptText="Scegli un docente" prefWidth="420" GridPane.rowIndex="1" GridPane.columnIndex="1" GridPane.columnSpan="3"/>
+        <Label text="Tipo di attività" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="sceltaTipo" prefWidth="170" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Denominazione" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <TextField fx:id="campoDenominazione" GridPane.rowIndex="3" GridPane.columnIndex="1" GridPane.columnSpan="3"/>
+
+        <!-- Inizio e fine (IU4.6, IU4.7) -->
+        <Label text="Data di inizio" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <DatePicker fx:id="dataInizio" editable="false" prefWidth="170" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+        <Label text="Ora di inizio" GridPane.rowIndex="4" GridPane.columnIndex="2"/>
+        <TextField fx:id="campoOraInizio" promptText="hh:mm" prefColumnCount="6" GridPane.rowIndex="4" GridPane.columnIndex="3"/>
+        <Label text="Data di fine" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <DatePicker fx:id="dataFine" editable="false" prefWidth="170" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+        <Label text="Ora di fine" GridPane.rowIndex="5" GridPane.columnIndex="2"/>
+        <TextField fx:id="campoOraFine" promptText="hh:mm" prefColumnCount="6" GridPane.rowIndex="5" GridPane.columnIndex="3"/>
+
+        <!-- Ricorrenza (IU4.8 - IU4.10) -->
+        <CheckBox fx:id="casellaRicorrente" text="Ripeti ogni settimana" GridPane.rowIndex="6" GridPane.columnIndex="1" GridPane.columnSpan="3"/>
+        <Label text="Ripeti dal" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+        <DatePicker fx:id="inizioRicorrenza" editable="false" disable="true" prefWidth="170" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+        <Label text="fino al" GridPane.rowIndex="7" GridPane.columnIndex="2"/>
+        <DatePicker fx:id="fineRicorrenza" editable="false" disable="true" prefWidth="170" GridPane.rowIndex="7" GridPane.columnIndex="3"/>
+    </GridPane>
+
+    <!-- Comandi (IU4.11) -->
+    <HBox spacing="10">
+        <Button fx:id="pulsanteConferma" text="Conferma"/>
+        <Button fx:id="pulsanteAnnulla" text="Annulla"/>
+    </HBox>
 </VBox>
