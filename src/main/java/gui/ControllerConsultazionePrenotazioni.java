@@ -6,6 +6,11 @@
 package gui;
 
 import it.gruppo14.ContestoApplicazione;
+import java.time.LocalDateTime;
+import model.aule.Aula;
+import model.docenti.Docente;
+import model.prenotazioni.Prenotazione;
+import persistenza.ArchivioException;
 
 /**
  * @brief Collega PannelloPrenotazioni al GestorePrenotazioni (BF8, BF9, BF10).
@@ -49,8 +54,14 @@ public class ControllerConsultazionePrenotazioni {
      * @brief Collega i pulsanti della vista ai metodi del controller e mostra l'elenco iniziale.
      */
     
-    public void inizializza(){
-        throw new UnsupportedOperationException("Da implementare");
+     public void inizializza() {
+        vista.aggiungiAscoltatoreFiltra(this::applicaFiltri);
+        vista.aggiungiAscoltatoreRimuoviFiltri(this::rimuoviFiltri);
+        vista.aggiungiAscoltatoreMostraSerie(this::mostraSerie);
+        vista.aggiungiAscoltatoreCancella(this::cancella);
+        vista.aggiungiAscoltatoreCancellaSerie(this::cancellaFuturaSerie);
+        vista.aggiungiAscoltatoreSelezione(this::mostraDettagli);
+        aggiornaElenco();
     }
     /**
      * @brief Ricarica la tabella e le scelte dei filtri con i dati attuali (IU5.2, IU5.3).
@@ -60,17 +71,19 @@ public class ControllerConsultazionePrenotazioni {
      * GestoreAule.elenco() e GestoreDocenti.elenco() per i menu dei filtri.
      */
     
-    public void aggiornaElenco(){
-        throw new UnsupportedOperationException("Da implementare");
+     public void aggiornaElenco() {
+        vista.impostaScelteFiltri(contesto.getGestoreAule().elenco(), contesto.getGestoreDocenti().elenco());
+        vista.mostraPrenotazioni(contesto.getGestorePrenotazioni().elencoOrdinato());
     }
     
     /**
      * @brief Mostra i dettagli della prenotazione selezionata nella tabella (IU5.4).
      */
     
-    void mostraDettagli(){
-        throw new UnsupportedOperationException("Da implementare");
+        void mostraDettagli() {
+        vista.getPrenotazioneSelezionata().ifPresent(vista::mostraDettagli);
     }
+
     
     /**
      * @brief Mostra solo le prenotazioni dell'aula e/o del docente scelti nei filtri (IU6.1-IU6.3).
@@ -79,16 +92,19 @@ public class ControllerConsultazionePrenotazioni {
      * viene passato come null, cosi' i due filtri si possono combinare.
      */
     
-    void applicaFiltri(){
-        throw new UnsupportedOperationException("Da implementare");
+    void applicaFiltri() {
+        Aula aula = vista.getFiltroAula().orElse(null);          // null = filtro non usato
+        Docente docente = vista.getFiltroDocente().orElse(null);
+        vista.mostraPrenotazioni(contesto.getGestorePrenotazioni().filtra(aula, docente));
     }
     
     /**
      * @brief Riporta i filtri su "tutti" e mostra di nuovo l'elenco completo (IU6.4).
      */
     
-    void rimuoviFiltri(){
-        throw new UnsupportedOperationException("Da implementare");
+     void rimuoviFiltri() {
+        vista.azzeraFiltri();
+        vista.mostraPrenotazioni(contesto.getGestorePrenotazioni().elencoOrdinato());
     }
     /**
      * @brief Mostra tutte le occorrenze della serie a cui appartiene la prenotazione selezionata (IU5.5).
@@ -97,8 +113,16 @@ public class ControllerConsultazionePrenotazioni {
      * Prenotazione.getRicorrenza().getIdSerie().
      */
     
-    void mostraSerie(){
-        throw new UnsupportedOperationException("Da implementare");
+    void mostraSerie() {
+        Prenotazione p = selezionata();
+        if (p == null) {
+            return;
+        }
+        if (p.getRicorrenza() == null) {
+            notificatore.errore("La prenotazione selezionata non fa parte di una serie");
+            return;
+        }
+        vista.mostraPrenotazioni(contesto.getGestorePrenotazioni().getSerie(p.getRicorrenza().getIdSerie()));
     }
     /**
      * @brief Chiede conferma e cancella la prenotazione selezionata, poi salva (IU7.2, FI10.4).
@@ -108,8 +132,24 @@ public class ControllerConsultazionePrenotazioni {
      * quell'occorrenza.
      */
     
+    
     void cancella() {
-        throw new UnsupportedOperationException("Da implementare");
+        Prenotazione p = selezionata();
+        if (p == null) {
+            return;
+        }
+        if (!notificatore.chiediConferma("Vuoi cancellare la prenotazione \"" + p.getDenominazione()
+                + "\" del " + p.getInizio().toLocalDate() + "?")) {
+            return;
+        }
+        try {
+            contesto.getGestorePrenotazioni().cancella(p);
+            contesto.salva();
+            notificatore.conferma("Prenotazione cancellata");
+            aggiornaElenco();
+        } catch (ArchivioException e) {
+            notificatore.errore(e.getMessage());
+        }
     }
     
     /**
@@ -121,7 +161,43 @@ public class ControllerConsultazionePrenotazioni {
      * occorrenze gia' passate restano in archivio.
      */
     
-    void cancellaFuturaSerie(){
-        throw new UnsupportedOperationException("Da implementare");
+   void cancellaFuturaSerie() {
+        Prenotazione p = selezionata();
+        if (p == null) {
+            return;
+        }
+        if (p.getRicorrenza() == null) {
+            notificatore.errore("La prenotazione selezionata non fa parte di una serie");
+            return;
+        }
+        String idSerie = p.getRicorrenza().getIdSerie();
+        LocalDateTime adesso = LocalDateTime.now();
+        int quante = contesto.getGestorePrenotazioni().contaFutureSerie(idSerie, adesso);
+        if (quante == 0) {
+            notificatore.errore("Questa serie non ha occorrenze future da cancellare");
+            return;
+        }
+        if (!notificatore.chiediConferma("Verranno cancellate " + quante
+                + " occorrenze future della serie. Continuare?")) {
+            return;
+        }
+        try {
+            contesto.getGestorePrenotazioni().cancellaFutureSerie(idSerie, adesso);
+            contesto.salva();
+            notificatore.conferma("Cancellate " + quante + " occorrenze future");
+            aggiornaElenco();
+        } catch (ArchivioException e) {
+            notificatore.errore(e.getMessage());
+        }
+    }
+   
+     /** @brief Restituisce la prenotazione selezionata, oppure avvisa l'utente e restituisce null. */
+    private Prenotazione selezionata() {
+        if (!vista.getPrenotazioneSelezionata().isPresent()) {
+            notificatore.datiNonValidi("Seleziona prima una prenotazione dalla tabella");
+            return null;
+        }
+        return vista.getPrenotazioneSelezionata().get();
     }
 }
+
