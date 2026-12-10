@@ -72,6 +72,7 @@ public class FinestraPrincipale {
         this.pannelloPrenotazioni = aggiungiScheda("Prenotazioni", "PannelloPrenotazioni.fxml");
         stage.setTitle("Prenotazione aule");
         stage.setScene(new Scene(schede, 1000, 650));
+        collegaController();
         gestisciChiusura();
     }
 
@@ -102,7 +103,7 @@ public class FinestraPrincipale {
      * @brief Crea i quattro controller e chiama inizializza() su ciascuno.
      */
     void collegaController() {
-        throw new UnsupportedOperationException("Da implementare");
+        new ControllerAule(pannelloAule, contesto, notificatore).inizializza();
     }
 
     /**
