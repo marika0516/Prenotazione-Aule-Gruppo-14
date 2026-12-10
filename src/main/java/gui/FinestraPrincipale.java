@@ -50,7 +50,10 @@ public class FinestraPrincipale {
     private final PannelloNuovaPrenotazione pannelloNuovaPrenotazione;
     /** @brief Scheda di consultazione delle prenotazioni (IU5-IU7). */
     private final PannelloPrenotazioni pannelloPrenotazioni;
-
+    /** @brief Controller dell'inserimento, aggiornato al cambio di scheda. */
+    private ControllerInserimentoPrenotazione controllerInserimento;
+    /** @brief Controller della consultazione, aggiornato al cambio di scheda. */
+    private ControllerConsultazionePrenotazioni controllerConsultazione;
     /**
      * @brief Crea le schede e prepara la finestra.
      *
@@ -73,6 +76,7 @@ public class FinestraPrincipale {
         stage.setTitle("Prenotazione aule");
         stage.setScene(new Scene(schede, 1000, 650));
         collegaController();
+        collegaCambioScheda();
         gestisciChiusura();
     }
 
@@ -104,6 +108,13 @@ public class FinestraPrincipale {
      */
     void collegaController() {
         new ControllerAule(pannelloAule, contesto, notificatore).inizializza();
+        new ControllerDocenti(pannelloDocenti, contesto, notificatore).inizializza();
+        controllerInserimento = new ControllerInserimentoPrenotazione(
+                pannelloNuovaPrenotazione, pannelloDisponibilita, contesto, notificatore);
+        controllerInserimento.inizializza();
+        controllerConsultazione = new ControllerConsultazionePrenotazioni(
+                pannelloPrenotazioni, contesto, notificatore);
+        controllerConsultazione.inizializza();
     }
 
     /**
@@ -113,7 +124,10 @@ public class FinestraPrincipale {
      * vengono ricaricati con ControllerInserimentoPrenotazione.aggiornaScelte().
      */
     void collegaCambioScheda() {
-        throw new UnsupportedOperationException("Da implementare");
+                schede.getSelectionModel().selectedItemProperty().addListener((osservato, prima, dopo) -> {
+            controllerInserimento.aggiornaScelte();
+            controllerConsultazione.aggiornaElenco();
+        });
     }
 
     /**
