@@ -14,10 +14,10 @@ import java.util.Collections;
 public class GestoreDocenti {
 
     /** @brief Docenti registrati, indicizzati per email. */
-    private Map<String, Docente> docenti;
+    private final Map<String, Docente> docenti;
 
     /** @brief Serve a sapere se un docente ha prenotazioni (FI3.9). */
-    private VerificaPrenotazioniDocente verificaPrenotazioni;
+    private final VerificaPrenotazioniDocente verificaPrenotazioni;
 
     /**
      * @brief Crea un gestore senza docenti.
