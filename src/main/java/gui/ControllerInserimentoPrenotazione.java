@@ -11,6 +11,7 @@ import model.docenti.Docente;
 import model.prenotazioni.Conflitto;
 import model.prenotazioni.ConflittoPrenotazioneException;
 import model.prenotazioni.DatiPrenotazioneNonValidiException;
+import model.prenotazioni.Prenotazione;
 import model.prenotazioni.TipoConflitto;
 import persistenza.ArchivioException;
 
@@ -189,19 +190,24 @@ public class ControllerInserimentoPrenotazione {
         vistaInserimento.abilitaCampiRicorrenza(vistaInserimento.isRicorrente());
     }
 
-    /**
-     * @brief Costruisce il messaggio che elenca le prenotazioni in conflitto.
-     * @param conflitti conflitti restituiti da ConflittoPrenotazioneException
-     * @return testo da mostrare all'utente
+     /**
+     * @brief Costruisce il testo che descrive le prenotazioni in conflitto.
+     * @param conflitti i conflitti restituiti da ConflittoPrenotazioneException.getConflitti()
+     * @return una riga per ogni prenotazione in conflitto, con aula, docente, orario e motivo
      */
     private String descriviConflitti(List<Conflitto> conflitti) {
-        StringBuilder sb = new StringBuilder("La prenotazione si sovrappone a:\n");
+        StringBuilder testo = new StringBuilder();
         for (Conflitto c : conflitti) {
-            sb.append("- ").append(c.getPrenotazioneEsistente().getDenominazione())
-              .append(" il ").append(c.getPrenotazioneEsistente().getInizio().toLocalDate())
-              .append(" (stessa ").append(c.getTipo() == TipoConflitto.AULA ? "aula" : "docente")
-              .append(")\n");
+            Prenotazione p = c.getPrenotazioneEsistente();
+            testo.append("- ").append(p.getDenominazione())
+                 .append(", aula ").append(p.getAula().getCodice())
+                 .append(", ").append(p.getDocente().getCognome())
+                 .append(", ").append(p.getInizio().toLocalDate())
+                 .append(" ").append(p.getInizio().toLocalTime())
+                 .append("-").append(p.getFine().toLocalTime())
+                 .append(" (").append(c.getTipo() == TipoConflitto.AULA ? "stessa aula" : "stesso docente")
+                 .append(")\n");
         }
-        return sb.toString();
+        return testo.toString();
     }
 }
