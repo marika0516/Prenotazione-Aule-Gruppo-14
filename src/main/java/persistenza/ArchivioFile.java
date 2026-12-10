@@ -120,7 +120,7 @@ public class ArchivioFile implements Archivio{
             return DatiArchivio.vuoto();
         }
         if(fileEsistenti < 3){
-            throw new ArchivioException("Archivio incompleto nella cartella" + cartella + ": servono" + FILE_AULE + ", " + FILE_DOCENTI + " e " + FILE_PRENOTAZIONI);
+            throw new ArchivioException("Archivio incompleto nella cartella " + cartella + ": servono " + FILE_AULE + ", " + FILE_DOCENTI + " e " + FILE_PRENOTAZIONI);
         }
         List<Aula> aule = leggiAule();
         List<Docente> docenti = leggiDocenti();
@@ -350,14 +350,20 @@ public class ArchivioFile implements Archivio{
             if (righe.get(i).trim().isEmpty()) {
                 continue;
             }
+            int numeroRiga = i + 1;
+            StringBuilder record = new StringBuilder(righe.get(i));
+            while (FormatoCsv.haVirgoletteAperte(record.toString()) && i + 1 < righe.size()) {
+                i++;
+                record.append('\n').append(righe.get(i));
+            }
             List<String> campi;
             try {
-                campi = FormatoCsv.dividi(righe.get(i));
+                campi = FormatoCsv.dividi(record.toString());
             } catch (IllegalArgumentException e) {
-                throw new ArchivioException(nomeFile + ", riga " + (i + 1) + ": " + e.getMessage(), e);
+                throw new ArchivioException(nomeFile + ", riga " + numeroRiga + ": " + e.getMessage(), e);
             }
             if (campi.size() != numeroColonne) {
-                throw new ArchivioException(nomeFile + ", riga " + (i + 1) + ": attesi "
+                throw new ArchivioException(nomeFile + ", riga " + numeroRiga + ": attesi "
                         + numeroColonne + " campi, trovati " + campi.size());
             }
             risultato.add(campi);

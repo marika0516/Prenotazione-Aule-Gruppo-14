@@ -213,6 +213,31 @@ public class ArchivioFileTest {
         assertEquals(1, archivio.carica().getAule().size());
     }
 
+    @Test
+    public void salvaPoiCaricaConservaGliACapoNeiCampi() throws Exception {
+        Aula conACapo = new Aula("B2", "Laboratorio\n\n\"Reti\"; piano terra", "Edificio F", 1, 30);
+        archivio.salva(new DatiArchivio(Arrays.asList(conACapo, aula),
+                new ArrayList<Docente>(), new ArrayList<Prenotazione>()));
+
+        List<Aula> lette = archivio.carica().getAule();
+
+        assertEquals(2, lette.size());
+        assertEquals(archivio.campiDi(conACapo), archivio.campiDi(lette.get(0)));
+        assertEquals(archivio.campiDi(aula), archivio.campiDi(lette.get(1)));
+    }
+
+    @Test
+    public void messaggioArchivioIncompletoELeggibile() throws Exception {
+        archivio.scriviAtomico(ArchivioFile.FILE_AULE, Arrays.asList("codice;nome;edificio;piano;capienza"));
+        try {
+            archivio.carica();
+            fail("Doveva lanciare ArchivioException");
+        } catch (ArchivioException e) {
+            assertEquals("Archivio incompleto nella cartella " + cartella
+                    + ": servono aule.csv, docenti.csv e prenotazioni.csv", e.getMessage());
+        }
+    }
+    
     /** Scrive i tre file dell'archivio con le righe di dati indicate, ciascuno con la sua intestazione. */
     private void scriviArchivio(List<String> aule, List<String> docenti, List<String> prenotazioni) throws Exception {
         archivio.scriviAtomico(ArchivioFile.FILE_AULE, conIntestazione(ArchivioFile.INTESTAZIONE_AULE, aule));
