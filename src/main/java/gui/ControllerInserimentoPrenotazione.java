@@ -11,6 +11,7 @@ import model.docenti.Docente;
 import model.prenotazioni.Conflitto;
 import model.prenotazioni.ConflittoPrenotazioneException;
 import model.prenotazioni.DatiPrenotazioneNonValidiException;
+import model.prenotazioni.TipoConflitto;
 import persistenza.ArchivioException;
 
 /**
@@ -126,6 +127,7 @@ public class ControllerInserimentoPrenotazione {
      * GestorePrenotazioni.inserisciRicorrente(...) (FI7), passando come
      * dataTermine la data di fine della ricorrenza. Una serie viene inserita
      * solo se nessuna occorrenza si sovrappone ad altre prenotazioni.
+     * La data "Ripeti dal" deve coincidere con la data di inizio.
      */
     void conferma() {
         Aula aula = vistaInserimento.getAula().orElse(null);
@@ -141,6 +143,11 @@ public class ControllerInserimentoPrenotazione {
                     .atTime(LocalTime.parse(vistaInserimento.getOraFine().trim()));
 
             if (vistaInserimento.isRicorrente()) {
+                LocalDate ripetiDal = LocalDate.parse(vistaInserimento.getInizioRicorrenza().trim());
+                if (!ripetiDal.equals(inizio.toLocalDate())) {
+                    notificatore.datiNonValidi("La data \"Ripeti dal\" deve coincidere con la data di inizio della prenotazione");
+                    return;
+                }
                 LocalDate dataTermine = LocalDate.parse(vistaInserimento.getFineRicorrenza().trim());
                 int quante = contesto.getGestorePrenotazioni().inserisciRicorrente(aula, docente,
                         vistaInserimento.getTipo(), vistaInserimento.getDenominazione(),
@@ -192,7 +199,7 @@ public class ControllerInserimentoPrenotazione {
         for (Conflitto c : conflitti) {
             sb.append("- ").append(c.getPrenotazioneEsistente().getDenominazione())
               .append(" il ").append(c.getPrenotazioneEsistente().getInizio().toLocalDate())
-              .append(" (stessa ").append(c.getTipo() == model.prenotazioni.TipoConflitto.AULA ? "aula" : "docente")
+              .append(" (stessa ").append(c.getTipo() == TipoConflitto.AULA ? "aula" : "docente")
               .append(")\n");
         }
         return sb.toString();
