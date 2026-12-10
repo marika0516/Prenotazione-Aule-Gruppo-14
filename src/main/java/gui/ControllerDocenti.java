@@ -6,6 +6,13 @@
 package gui;
 
 import it.gruppo14.ContestoApplicazione;
+import java.util.Collections;
+import model.docenti.DatiDocenteNonValidiException;
+import model.docenti.Docente;
+import model.docenti.DocenteConPrenotazioniException;
+import model.docenti.DocenteNonTrovatoException;
+import model.docenti.EmailDuplicataException;
+import persistenza.ArchivioException;
 /**
  * @brief Collega PannelloDocenti al GestoreDocenti (BF3, BF4).
  *
@@ -49,7 +56,14 @@ public class ControllerDocenti {
     */
     
     public void inizializza(){
-        throw new UnsupportedOperationException("Da implementare");
+        vista.aggiungiAscoltatoreInserisci(this::inserisci);
+        vista.aggiungiAscoltatoreModifica(this::modifica);
+        vista.aggiungiAscoltatoreCancella(this::cancella);
+        vista.aggiungiAscoltatoreAnnulla(this::annulla);
+        vista.aggiungiAscoltatoreCercaCognome(this::cercaPerCognome);
+        vista.aggiungiAscoltatoreCercaEmail(this::cercaPerEmail);
+        vista.aggiungiAscoltatoreSelezione(() -> vista.getDocenteSelezionato().ifPresent(vista::riempiModulo));
+        aggiornaElenco();
     }
     
     /**
@@ -59,7 +73,18 @@ public class ControllerDocenti {
      */
     
     void inserisci(){
-        throw new UnsupportedOperationException("Da implementare");
+        try {
+            Docente d = new Docente(vista.getEmail(), vista.getNome(), vista.getCognome());
+            contesto.getGestoreDocenti().inserisci(d);
+            contesto.salva();
+            notificatore.conferma("Docente " + d.getCognome() + " " + d.getNome() + " inserito");
+            vista.svuotaModulo();
+            aggiornaElenco();
+        } catch (DatiDocenteNonValidiException e) {
+            notificatore.datiNonValidi(e.getMessage());
+        } catch (EmailDuplicataException | ArchivioException e) {
+            notificatore.errore(e.getMessage());
+        }
     }
     
     /**
@@ -72,7 +97,26 @@ public class ControllerDocenti {
      */
     
     void modifica(){
-        throw new UnsupportedOperationException("Da implementare");
+        if (!vista.getDocenteSelezionato().isPresent()) {
+            notificatore.datiNonValidi("Seleziona prima un docente dalla tabella");
+            return;
+        }
+        String vecchia = vista.getDocenteSelezionato().get().getEmail();
+        String nuova = vista.getEmail() == null ? "" : vista.getEmail().trim();
+        try {
+            if (!nuova.equals(vecchia)) {
+                contesto.getGestoreDocenti().modificaEmail(vecchia, nuova);
+            }
+            contesto.getGestoreDocenti().modifica(nuova, vista.getNome(), vista.getCognome());
+            contesto.salva();
+            notificatore.conferma("Docente modificato");
+            vista.svuotaModulo();
+            aggiornaElenco();
+        } catch (DatiDocenteNonValidiException e) {
+            notificatore.datiNonValidi(e.getMessage());
+        } catch (EmailDuplicataException | DocenteNonTrovatoException | ArchivioException e) {
+            notificatore.errore(e.getMessage());
+        }
     }
     
     /**
@@ -82,7 +126,23 @@ public class ControllerDocenti {
      */
     
     void cancella(){
-        throw new UnsupportedOperationException("Da implementare");
+        if (!vista.getDocenteSelezionato().isPresent()) {
+            notificatore.datiNonValidi("Seleziona prima un docente dalla tabella");
+            return;
+        }
+        Docente d = vista.getDocenteSelezionato().get();
+        if (!notificatore.chiediConferma("Vuoi cancellare il docente " + d.getCognome() + " " + d.getNome() + "?")) {
+            return;
+        }
+        try {
+            contesto.getGestoreDocenti().cancella(d.getEmail());
+            contesto.salva();
+            notificatore.conferma("Docente cancellato");
+            vista.svuotaModulo();
+            aggiornaElenco();
+        } catch (DocenteNonTrovatoException | DocenteConPrenotazioniException | ArchivioException e) {
+            notificatore.errore(e.getMessage());
+        }
     }
     
     /**
@@ -90,7 +150,7 @@ public class ControllerDocenti {
      */
     
     void annulla(){
-        throw new UnsupportedOperationException("Da implementare");
+        vista.svuotaModulo();
     }
     
     /**
@@ -100,7 +160,12 @@ public class ControllerDocenti {
      */
     
     void cercaPerCognome(){
-        throw new UnsupportedOperationException("Da implementare");
+        String testo = vista.getRicercaCognome() == null ? "" : vista.getRicercaCognome().trim();
+        if (testo.isEmpty()) {
+            aggiornaElenco();
+            return;
+        }
+        vista.mostraDocenti(contesto.getGestoreDocenti().cercaPerCognome(testo));
     }
     
     /**
@@ -111,7 +176,14 @@ public class ControllerDocenti {
      */
     
     void cercaPerEmail(){
-        throw new UnsupportedOperationException("Da implementare");
+        String email = vista.getRicercaEmail() == null ? "" : vista.getRicercaEmail().trim();
+        Docente d = contesto.getGestoreDocenti().getDocente(email);
+        if (d == null) {
+            vista.mostraDocenti(Collections.emptyList());
+            notificatore.errore("Nessun docente con e-mail " + email);
+        } else {
+            vista.mostraDocenti(Collections.singletonList(d));
+        }
     }
     
     /**
@@ -121,6 +193,6 @@ public class ControllerDocenti {
      */
     
     void aggiornaElenco() {
-        throw new UnsupportedOperationException("Da implementare");
+        vista.mostraDocenti(contesto.getGestoreDocenti().elenco());
     }
 }
