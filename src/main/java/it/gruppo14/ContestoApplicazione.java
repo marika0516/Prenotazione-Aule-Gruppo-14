@@ -69,7 +69,17 @@ public class ContestoApplicazione {
      * @throws ArchivioException se l'archivio esiste ma non puo' essere letto
      */
     public static ContestoApplicazione avvia(Archivio archivio) throws ArchivioException{
-        throw new UnsupportedOperationException("Da implementare");
+        DatiArchivio dati = archivio.carica();
+
+        GestorePrenotazioni gestorePrenotazioni = new GestorePrenotazioni();
+        GestoreAule gestoreAule = new GestoreAule(gestorePrenotazioni);
+        GestoreDocenti gestoreDocenti = new GestoreDocenti(gestorePrenotazioni);
+
+        gestoreAule.ripristina(dati.getAule());
+        gestoreDocenti.ripristina(dati.getDocenti());
+        gestorePrenotazioni.ripristina(dati.getPrenotazioni());
+
+        return new ContestoApplicazione(archivio, gestoreAule, gestoreDocenti, gestorePrenotazioni);
     }
     /**
      * @brief Raccoglie lo stato dai tre gestori e lo salva nell'archivio.
@@ -80,7 +90,13 @@ public class ContestoApplicazione {
      * @throws ArchivioException se la scrittura fallisce
      */
     public void salva() throws ArchivioException{
-        throw new UnsupportedOperationException("Da implementare");
+        try {
+            archivio.salva(istantanea());
+            modificheNonSalvate = false;
+        } catch (ArchivioException e) {
+            modificheNonSalvate = true;
+            throw e;
+        }
     }
     /**
      * @brief Indica se esistono modifiche in memoria non ancora scritte su file.
@@ -95,7 +111,7 @@ public class ContestoApplicazione {
      * @return i dati correnti di aule, docenti e prenotazioni
      */
     public DatiArchivio istantanea(){
-        throw new UnsupportedOperationException("Da implementare");
+        return new DatiArchivio(gestoreAule.elenco(), gestoreDocenti.elenco(), gestorePrenotazioni.elencoOrdinato());
     }
     /**
      * @brief Restituisce il gestore delle aule.

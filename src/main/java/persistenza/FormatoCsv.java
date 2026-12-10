@@ -105,5 +105,24 @@ public class FormatoCsv {
         campi.add(campo.toString());
         return campi;
     }
+    
+        /**
+     * @brief Indica se il testo termina dentro un campo tra virgolette.
+     *
+     * Succede quando un campo contiene un a capo: la riga CSV continua
+     * nella riga successiva del file.
+     *
+     * @param testo il testo letto finora
+     * @return true se le virgolette aperte non sono ancora state chiuse
+     */
+    static boolean haVirgoletteAperte(String testo) {
+        boolean aperte = false;
+        for (int i = 0; i < testo.length(); i++) {
+            if (testo.charAt(i) == VIRGOLETTE) {
+                aperte = !aperte;
+            }
+        }
+        return aperte;
+    }
 }
 

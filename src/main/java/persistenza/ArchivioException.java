@@ -5,10 +5,6 @@
  */
 package persistenza;
 
-/**
- *
- * @author anton
- */
 
 /**
  * @brief Errore nella lettura o nella scrittura dell'archivio.

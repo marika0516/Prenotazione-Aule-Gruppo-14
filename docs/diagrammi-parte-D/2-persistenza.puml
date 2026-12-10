@@ -66,6 +66,7 @@ package "persistenza" {
     + {static} SEPARATORE : char
     + {static} unisci(campi : List<String>) : String
     + {static} dividi(riga : String) : List<String>
+    ~ {static} haVirgoletteAperte(testo : String) : boolean
   }
 
   class ArchivioException {
