@@ -150,12 +150,22 @@ public class ControllerInserimentoPrenotazione {
                     return;
                 }
                 LocalDate dataTermine = LocalDate.parse(vistaInserimento.getFineRicorrenza().trim());
+                if (!notificatore.chiediConferma("Confermare la serie \"" + vistaInserimento.getDenominazione()
+                        + "\" in aula " + aula.getCodice() + ", ogni settimana dal "
+                        + inizio.toLocalDate() + " al " + dataTermine + "?")) {
+                    return;
+                }
                 int quante = contesto.getGestorePrenotazioni().inserisciRicorrente(aula, docente,
                         vistaInserimento.getTipo(), vistaInserimento.getDenominazione(),
                         inizio, fine, dataTermine).size();
                 contesto.salva();
                 notificatore.conferma("Serie inserita: " + quante + " prenotazioni");
             } else {
+                    if (!notificatore.chiediConferma("Confermare la prenotazione \"" + vistaInserimento.getDenominazione()
+                        + "\" in aula " + aula.getCodice() + " il " + inizio.toLocalDate()
+                        + " alle " + inizio.toLocalTime() + "?")) {
+                    return;
+                }
                 contesto.getGestorePrenotazioni().inserisciSingola(aula, docente,
                         vistaInserimento.getTipo(), vistaInserimento.getDenominazione(),
                         inizio, fine);
