@@ -5,24 +5,34 @@ skinparam dpi 150
 skinparam defaultFontSize 14
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
-skinparam nodesep 40
-skinparam ranksep 70
+skinparam nodesep 50
+skinparam ranksep 60
+set separator none
 hide empty members
 
+
 package "gui" {
-  class FinestraPrincipale {
+    class FinestraPrincipale {
+    - stage : Stage
     - contesto : ContestoApplicazione
-    - schede : JTabbedPane
-    + FinestraPrincipale(contesto : ContestoApplicazione)
-    ~ creaSchede() : void
+    - notificatore : Notificatore
+    - schede : TabPane
+    - controllerInserimento : ControllerInserimentoPrenotazione
+    - controllerConsultazione : ControllerConsultazionePrenotazioni
+    + FinestraPrincipale(stage : Stage,
+    {method}     contesto : ContestoApplicazione)
+    + mostra() : void
+    - aggiungiScheda(titolo : String, nomeFile : String) : T
     ~ collegaController() : void
     ~ collegaCambioScheda() : void
     ~ gestisciChiusura() : void
+    - possoChiudere() : boolean
   }
-
   class ControllerAule {
     - vista : PannelloAule
-    + ControllerAule(vista : PannelloAule, contesto : ContestoApplicazione, notificatore : Notificatore)
+    + ControllerAule(vista : PannelloAule,
+    {method}     contesto : ContestoApplicazione,
+    {method}     notificatore : Notificatore)
     + inizializza() : void
     ~ inserisci() : void
     ~ modifica() : void
@@ -34,7 +44,9 @@ package "gui" {
 
   class ControllerDocenti {
     - vista : PannelloDocenti
-    + ControllerDocenti(vista : PannelloDocenti, contesto : ContestoApplicazione, notificatore : Notificatore)
+    + ControllerDocenti(vista : PannelloDocenti,
+    {method}     contesto : ContestoApplicazione,
+    {method}     notificatore : Notificatore)
     + inizializza() : void
     ~ inserisci() : void
     ~ modifica() : void
@@ -48,7 +60,11 @@ package "gui" {
   class ControllerInserimentoPrenotazione {
     - vistaInserimento : PannelloNuovaPrenotazione
     - vistaDisponibilita : PannelloDisponibilita
-    + ControllerInserimentoPrenotazione(vistaInserimento : PannelloNuovaPrenotazione, vistaDisponibilita : PannelloDisponibilita, contesto : ContestoApplicazione, notificatore : Notificatore)
+    + ControllerInserimentoPrenotazione(
+    {method}     vistaInserimento : PannelloNuovaPrenotazione,
+    {method}     vistaDisponibilita : PannelloDisponibilita,
+    {method}     contesto : ContestoApplicazione,
+    {method}     notificatore : Notificatore)
     + inizializza() : void
     + aggiornaScelte() : void
     ~ cercaDisponibili() : void
@@ -60,7 +76,10 @@ package "gui" {
 
   class ControllerConsultazionePrenotazioni {
     - vista : PannelloPrenotazioni
-    + ControllerConsultazionePrenotazioni(vista : PannelloPrenotazioni, contesto : ContestoApplicazione, notificatore : Notificatore)
+    + ControllerConsultazionePrenotazioni(
+    {method}     vista : PannelloPrenotazioni,
+    {method}     contesto : ContestoApplicazione,
+    {method}     notificatore : Notificatore)
     + inizializza() : void
     + aggiornaElenco() : void
     ~ mostraDettagli() : void
@@ -79,9 +98,9 @@ package "gui" {
     + chiediConferma(domanda : String) : boolean
   }
 
-  class NotificatoreSwing {
-    - finestraMadre : Component
-    + NotificatoreSwing(finestraMadre : Component)
+  class NotificatoreFX {
+    - finestraMadre : Window
+    + NotificatoreFX(finestraMadre : Window)
   }
 }
 
@@ -89,30 +108,30 @@ package "it.gruppo14" {
   class ContestoApplicazione
 }
 
-class JFrame
+' ereditarieta'
+Notificatore <|.. NotificatoreFX
 
-JFrame <|-- FinestraPrincipale
-Notificatore <|.. NotificatoreSwing
-
-FinestraPrincipale --> "1" ContestoApplicazione
-FinestraPrincipale ..> NotificatoreSwing : <<create>>
+' la finestra crea i controller e il notificatore
 FinestraPrincipale ..> ControllerAule : <<create>>
 FinestraPrincipale ..> ControllerDocenti : <<create>>
 FinestraPrincipale ..> ControllerInserimentoPrenotazione : <<create>>
 FinestraPrincipale ..> ControllerConsultazionePrenotazioni : <<create>>
+FinestraPrincipale ..> NotificatoreFX : <<create>>
+FinestraPrincipale --> ContestoApplicazione
 
+' i controller usano notificatore e contesto
 ControllerAule --> "1" Notificatore
 ControllerDocenti --> "1" Notificatore
 ControllerInserimentoPrenotazione --> "1" Notificatore
 ControllerConsultazionePrenotazioni --> "1" Notificatore
 
-ControllerAule --> "1" ContestoApplicazione
-ControllerDocenti --> "1" ContestoApplicazione
-ControllerInserimentoPrenotazione --> "1" ContestoApplicazione
-ControllerConsultazionePrenotazioni --> "1" ContestoApplicazione
+ControllerAule --> ContestoApplicazione
+ControllerDocenti --> ContestoApplicazione
+ControllerInserimentoPrenotazione --> ContestoApplicazione
+ControllerConsultazionePrenotazioni --> ContestoApplicazione
 
-note bottom of NotificatoreSwing
-  Implementa i cinque metodi di Notificatore
-  con finestre JOptionPane.
-end note
+' disposizione: ContestoApplicazione sotto i controller, accanto a Notificatore
+ControllerDocenti -[hidden]right- ControllerInserimentoPrenotazione
+Notificatore -[hidden]right- ContestoApplicazione
+
 @enduml

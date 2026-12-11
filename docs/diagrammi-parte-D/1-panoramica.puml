@@ -18,7 +18,7 @@ package "it.gruppo14" {
 package "gui" {
   class FinestraPrincipale
   interface Notificatore
-  class NotificatoreSwing
+  class NotificatoreFX
   class ControllerAule
   class ControllerDocenti
   class ControllerInserimentoPrenotazione
@@ -70,7 +70,7 @@ FinestraPrincipale *-- PannelloNuovaPrenotazione
 FinestraPrincipale *-- PannelloPrenotazioni
 
 ' notificatore
-Notificatore <|.. NotificatoreSwing
+Notificatore <|.. NotificatoreFX
 
 ' controller -> viste
 ControllerAule --> PannelloAule
@@ -79,5 +79,4 @@ ControllerInserimentoPrenotazione --> PannelloNuovaPrenotazione
 ControllerInserimentoPrenotazione --> PannelloDisponibilita
 ControllerConsultazionePrenotazioni --> PannelloPrenotazioni
 
-note "Ogni controller ha anche un riferimento\na ContestoApplicazione e a Notificatore\n(vedi diagramma 3)" as N1
 @enduml
