@@ -9,7 +9,6 @@ skinparam nodesep 30
 skinparam ranksep 60
 hide empty members
 
-class JPanel
 
 package "gui" {
   class FinestraPrincipale
@@ -27,11 +26,11 @@ package "gui" {
     + getRicercaNome() : String
     + getRicercaCodice() : String
     + getRicercaCapienza() : String
-    + aggiungiAscoltatoreInserisci(a : ActionListener) : void
-    + aggiungiAscoltatoreModifica(a : ActionListener) : void
-    + aggiungiAscoltatoreCancella(a : ActionListener) : void
-    + aggiungiAscoltatoreAnnulla(a : ActionListener) : void
-    + aggiungiAscoltatoreCerca(a : ActionListener) : void
+    + aggiungiAscoltatoreInserisci(a : Runnable) : void
+    + aggiungiAscoltatoreModifica(a : Runnable) : void
+    + aggiungiAscoltatoreCancella(a : Runnable) : void
+    + aggiungiAscoltatoreAnnulla(a : Runnable) : void
+    + aggiungiAscoltatoreCerca(a : Runnable) : void
     + aggiungiAscoltatoreSelezione(a : Runnable) : void
   }
 
@@ -45,12 +44,12 @@ package "gui" {
     + getCognome() : String
     + getRicercaCognome() : String
     + getRicercaEmail() : String
-    + aggiungiAscoltatoreInserisci(a : ActionListener) : void
-    + aggiungiAscoltatoreModifica(a : ActionListener) : void
-    + aggiungiAscoltatoreCancella(a : ActionListener) : void
-    + aggiungiAscoltatoreAnnulla(a : ActionListener) : void
-    + aggiungiAscoltatoreCercaCognome(a : ActionListener) : void
-    + aggiungiAscoltatoreCercaEmail(a : ActionListener) : void
+    + aggiungiAscoltatoreInserisci(a : Runnable) : void
+    + aggiungiAscoltatoreModifica(a : Runnable) : void
+    + aggiungiAscoltatoreCancella(a : Runnable) : void
+    + aggiungiAscoltatoreAnnulla(a : Runnable) : void
+    + aggiungiAscoltatoreCercaCognome(a : Runnable) : void
+    + aggiungiAscoltatoreCercaEmail(a : Runnable) : void
     + aggiungiAscoltatoreSelezione(a : Runnable) : void
   }
 
@@ -61,8 +60,8 @@ package "gui" {
     + mostraAuleDisponibili(aule : List<Aula>) : void
     + mostraNessunRisultato() : void
     + svuota() : void
-    + aggiungiAscoltatoreCerca(a : ActionListener) : void
-    + aggiungiAscoltatoreAnnulla(a : ActionListener) : void
+    + aggiungiAscoltatoreCerca(a : Runnable) : void
+    + aggiungiAscoltatoreAnnulla(a : Runnable) : void
   }
 
   class PannelloNuovaPrenotazione {
@@ -80,9 +79,9 @@ package "gui" {
     + getFineRicorrenza() : String
     + abilitaCampiRicorrenza(abilitati : boolean) : void
     + svuota() : void
-    + aggiungiAscoltatoreConferma(a : ActionListener) : void
-    + aggiungiAscoltatoreAnnulla(a : ActionListener) : void
-    + aggiungiAscoltatoreRicorrente(a : ActionListener) : void
+    + aggiungiAscoltatoreConferma(a : Runnable) : void
+    + aggiungiAscoltatoreAnnulla(a : Runnable) : void
+    + aggiungiAscoltatoreRicorrente(a : Runnable) : void
   }
 
   class PannelloPrenotazioni {
@@ -93,20 +92,15 @@ package "gui" {
     + getFiltroAula() : Optional<Aula>
     + getFiltroDocente() : Optional<Docente>
     + azzeraFiltri() : void
-    + aggiungiAscoltatoreFiltra(a : ActionListener) : void
-    + aggiungiAscoltatoreRimuoviFiltri(a : ActionListener) : void
-    + aggiungiAscoltatoreMostraSerie(a : ActionListener) : void
-    + aggiungiAscoltatoreCancella(a : ActionListener) : void
-    + aggiungiAscoltatoreCancellaSerie(a : ActionListener) : void
+    + aggiungiAscoltatoreFiltra(a : Runnable) : void
+    + aggiungiAscoltatoreRimuoviFiltri(a : Runnable) : void
+    + aggiungiAscoltatoreMostraSerie(a : Runnable) : void
+    + aggiungiAscoltatoreCancella(a : Runnable) : void
+    + aggiungiAscoltatoreCancellaSerie(a : Runnable) : void
     + aggiungiAscoltatoreSelezione(a : Runnable) : void
   }
 }
 
-JPanel <|-- PannelloAule
-JPanel <|-- PannelloDocenti
-JPanel <|-- PannelloDisponibilita
-JPanel <|-- PannelloNuovaPrenotazione
-JPanel <|-- PannelloPrenotazioni
 
 ' composizione: i pannelli sono attributi final creati nel costruttore della finestra
 FinestraPrincipale *-- "1" PannelloAule
