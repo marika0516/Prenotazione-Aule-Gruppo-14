@@ -12,6 +12,8 @@ import java.util.Objects;
  */
 public class Docente implements Comparable<Docente> {
 
+    /** @brief Formato valido dell'email: nome@dominio.estensione (FI3.2). */
+    private static final String FORMATO_EMAIL = "^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)*\\.[A-Za-z]{2,}$";
     /** @brief Email del docente, univoca (FI3.3). */
     private String email;
     /** @brief Nome del docente. */
@@ -30,9 +32,21 @@ public class Docente implements Comparable<Docente> {
         if (email == null || email.trim().isEmpty() || nome == null || nome.trim().isEmpty() || cognome == null || cognome.trim().isEmpty()) {
         throw new DatiDocenteNonValidiException("Email, nome e cognome sono obbligatori");
         }
+        if (!emailValida(email)) {
+            throw new DatiDocenteNonValidiException("E-mail non valida: " + email.trim());
+        }
         this.email = email.trim();
         this.nome = nome.trim();
         this.cognome = cognome.trim();
+    }
+    
+    /**
+     * @brief Controlla che l'email abbia un formato valido (FI3.2).
+     * @param email l'email da controllare
+     * @return true se l'email e' del tipo nome@dominio.estensione
+     */
+    private static boolean emailValida(String email) {
+        return email != null && email.trim().matches(FORMATO_EMAIL);
     }
     
     /** @return l'email del docente */
@@ -56,9 +70,12 @@ public class Docente implements Comparable<Docente> {
      * @param email nuova email
      * @throws DatiDocenteNonValidiException se il valore e' vuoto o non valido.
      */
-    void setEmail(String email) throws DatiDocenteNonValidiException{
+     void setEmail(String email) throws DatiDocenteNonValidiException {
         if (email == null || email.trim().isEmpty()) {
             throw new DatiDocenteNonValidiException("L'e-mail è obbligatoria");
+        }
+        if (!emailValida(email)) {
+            throw new DatiDocenteNonValidiException("E-mail non valida: " + email.trim());
         }
         this.email = email.trim();
     }
