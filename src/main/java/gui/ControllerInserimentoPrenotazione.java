@@ -109,7 +109,7 @@ public class ControllerInserimentoPrenotazione {
                 vistaDisponibilita.mostraAuleDisponibili(libere);
             }
         } catch (DateTimeParseException e) {
-            notificatore.datiNonValidi("Data (aaaa-mm-gg) o ora (hh:mm) in formato non valido");
+            notificatore.datiNonValidi("Scegli una data e scrivi gli orari nel formato hh:mm");
         }
     }
 
