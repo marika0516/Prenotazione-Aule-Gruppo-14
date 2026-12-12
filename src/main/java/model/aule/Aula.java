@@ -146,9 +146,10 @@ public class Aula {
         return Objects.hash(codice);
     }
     
+    /** @brief Testo mostrato nei menu e negli elenchi. @return codice, nome, edificio, piano e capienza */
     @Override
-    public String toString(){
-       return codice + " - " + nome + " (" + edificio + ", piano " + piano + ", " + capienza + " posti)";
+    public String toString() {
+        return codice + " - " + nome + " (" + edificio + ", piano " + piano + ", " + capienza + " posti)";
     }
     
 }
