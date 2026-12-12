@@ -74,7 +74,7 @@ public class FinestraPrincipale {
         this.pannelloNuovaPrenotazione = aggiungiScheda("Nuova prenotazione", "PannelloNuovaPrenotazione.fxml");
         this.pannelloPrenotazioni = aggiungiScheda("Prenotazioni", "PannelloPrenotazioni.fxml");
         stage.setTitle("Prenotazione aule");
-       Scene scena = new Scene(schede, 1000, 650);
+        Scene scena = new Scene(schede, 1000, 650);
         scena.getStylesheets().add(FinestraPrincipale.class.getResource("stile.css").toExternalForm());
         stage.setScene(scena);
         collegaController();

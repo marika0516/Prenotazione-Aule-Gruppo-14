@@ -6,7 +6,7 @@
 package model.aule;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.TreeMap;
 import java.util.List;
 import java.util.Map;
 
@@ -17,7 +17,7 @@ import java.util.Map;
  */
 public class GestoreAule {
 
-    /** @brief Aule registrate, indicizzate per codice. */
+    /** @brief Aule registrate, indicizzate e ordinate per codice. */
     private Map<String, Aula> aule;
 
     /** @brief Serve a sapere se un'aula ha prenotazioni (FI1.11). */
@@ -29,7 +29,7 @@ public class GestoreAule {
      */
     public GestoreAule(VerificaPrenotazioni verificaPrenotazioni) {
         this.verificaPrenotazioni = verificaPrenotazioni;
-        this.aule = new HashMap<>();
+        this.aule = new TreeMap<>();
     }
 
     /**
@@ -93,7 +93,7 @@ public class GestoreAule {
     }
 
     /**
-     * @brief Restituisce l'elenco di tutte le aule (FI2.1).
+     * @brief Restituisce l'elenco di tutte le aule, ordinate per codice (FI2.1).
      * @return copia della lista delle aule
      */
     public List<Aula> elenco() {
