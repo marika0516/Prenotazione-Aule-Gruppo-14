@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.TextField?>
@@ -16,8 +17,8 @@
     <!-- Data (IU3.2), orari (IU3.3), Cerca e Annulla -->
     <top>
         <HBox spacing="10" alignment="CENTER_LEFT">
-            <Label text="Data (aaaa-mm-gg)"/>
-            <TextField fx:id="campoData" prefColumnCount="10"/>
+            <Label text="Data"/>
+            <DatePicker fx:id="campoData" editable="false" prefWidth="150"/>
             <Label text="Dalle (hh:mm)"/>
             <TextField fx:id="campoOraInizio" prefColumnCount="5"/>
             <Label text="Alle (hh:mm)"/>

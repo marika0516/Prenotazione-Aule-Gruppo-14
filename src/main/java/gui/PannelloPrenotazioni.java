@@ -43,6 +43,7 @@ public class PannelloPrenotazioni {
     @FXML private TableColumn<Prenotazione, String> colonnaDocente;
     @FXML private TableColumn<Prenotazione, String> colonnaTipo;
     @FXML private TableColumn<Prenotazione, String> colonnaDenominazione;
+    @FXML private TableColumn<Prenotazione, String> colonnaSerie;
     @FXML private Label etichettaDettagli;
     @FXML private Button pulsanteMostraSerie;
     @FXML private Button pulsanteCancella;
@@ -59,6 +60,7 @@ public class PannelloPrenotazioni {
         impostaColonna(colonnaDocente, p -> p.getDocente().getCognome() + " " + p.getDocente().getNome());
         impostaColonna(colonnaTipo, p -> p.getTipo().toString());
         impostaColonna(colonnaDenominazione, p -> p.getDenominazione());
+        impostaColonna(colonnaSerie, p -> p.isRicorrente() ? "Ricorrente" : ""); // FI8.6
     }
 
     /**

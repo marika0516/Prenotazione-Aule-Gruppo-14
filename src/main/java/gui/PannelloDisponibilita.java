@@ -4,6 +4,7 @@ import java.util.List;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
@@ -20,8 +21,8 @@ import model.aule.Aula;
  */
 public class PannelloDisponibilita {
 
-    /** @brief Campo della data (aaaa-mm-gg). */
-    @FXML private TextField campoData;
+    /** @brief Calendario per scegliere la data (IU3.2). */
+    @FXML private DatePicker campoData;
     /** @brief Campo dell'ora di inizio (hh:mm). */
     @FXML private TextField campoOraInizio;
     /** @brief Campo dell'ora di fine (hh:mm). */
@@ -33,8 +34,8 @@ public class PannelloDisponibilita {
     /** @brief Messaggio "nessuna aula disponibile". */
     @FXML private Label messaggio;
 
-    /** @brief Testo della data, nel formato aaaa-mm-gg. @return la data digitata */
-    public String getData() { return campoData.getText(); }
+    /** @brief Data scelta nel calendario, nel formato aaaa-mm-gg. @return la data, o una stringa vuota se non e' stata scelta */
+    public String getData() { return campoData.getValue() == null ? "" : campoData.getValue().toString(); }
 
     /** @brief Testo dell'ora di inizio, nel formato hh:mm. @return l'ora digitata */
     public String getOraInizio() { return campoOraInizio.getText(); }
@@ -63,7 +64,7 @@ public class PannelloDisponibilita {
      * @brief Svuota campi, elenco e messaggio.
      */
     public void svuota() {
-        campoData.clear();
+        campoData.setValue(null);
         campoOraInizio.clear();
         campoOraFine.clear();
         elencoAule.getItems().clear();

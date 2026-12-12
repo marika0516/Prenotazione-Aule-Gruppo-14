@@ -46,6 +46,7 @@
                 <TableColumn fx:id="colonnaDocente" text="Docente" sortable="false"/>
                 <TableColumn fx:id="colonnaTipo" text="Tipo" sortable="false"/>
                 <TableColumn fx:id="colonnaDenominazione" text="Denominazione" sortable="false"/>
+                <TableColumn fx:id="colonnaSerie" text="Serie" sortable="false"/>
             </columns>
         </TableView>
     </center>
